@@ -1,0 +1,24 @@
+/* Scoped presentation only. Authorization is enforced by the page and existing APIs. */
+html:has(.tpw-embed), body:has(.tpw-embed) { margin: 0; min-height: 0; scrollbar-gutter: auto; background: #fff; }
+.tpw-embed { display: flow-root; width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.tpw-site .tpw-embed .dashboard-layout,
+.tpw-site .tpw-embed .tpw-workspace { display: block; width: 100%; margin: 0; min-height: 0; background: #fff; }
+.tpw-embed .workspace-content,
+.tpw-site .tpw-embed .tpw-workspace-content { width: 100%; max-width: none; margin: 0; padding: clamp(12px, 3vw, 32px); }
+.tpw-site .tpw-embed .tpw-workspace { min-height: 0; padding: 0; }
+.tpw-embed .shell { max-width: none; }
+.tpw-embed-access { max-width: 600px; padding: 24px; margin: auto; }
+.tpw-embed-access h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+.tpw-embed-access .dashboard-login { margin: 20px 0; width: 100%; max-width: none; }
+.tpw-embed .tpw-embed-session { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 24px; }
+.tpw-embed-session button { font: inherit; cursor: pointer; padding: 6px 12px; }
+.tpw-embed .chart-pills { flex-wrap: wrap; }
+.tpw-embed .dashboard-heading .shell,
+.tpw-embed .view-heading,
+.tpw-embed .chart-heading { flex-wrap: wrap; }
+.tpw-embed .table-wrap { max-width: 100%; overflow-x: auto; }
+@media (max-width: 480px) {
+  .tpw-embed .rac-heading, .tpw-embed .rac-heading > div { flex-wrap: wrap; }
+  .tpw-embed .participants-chart, .tpw-embed .rac-panel { padding: 16px; }
+  .tpw-embed .tpw-data-exports button { max-width: 100%; white-space: normal; }
+}

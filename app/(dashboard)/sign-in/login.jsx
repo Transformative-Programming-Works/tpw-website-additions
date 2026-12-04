@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { authClient } from '../../../lib/server/auth-client.js';
+import { safeEmbedReturnTo } from '../../../lib/embedding.js';
 
-export default function Login({ configured, inviteId }) {
+export default function Login({ configured, inviteId, returnTo }) {
   const [register, setRegister] = useState(Boolean(inviteId));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -29,6 +30,7 @@ export default function Login({ configured, inviteId }) {
       const { error } = await authClient.signIn.email({
         email: fields.get('email'),
         password: fields.get('password'),
+        rememberMe: true,
       });
       if (error) {
         setMessage('Could not sign in. Check your email and password and try again.');
@@ -45,7 +47,7 @@ export default function Login({ configured, inviteId }) {
       }
       if (!response.ok) throw new Error('Could not load membership');
       const { orgId } = await response.json();
-      location.replace('/team-dashboard/#' + encodeURIComponent(orgId));
+      location.replace(safeEmbedReturnTo(returnTo) || '/team-dashboard/#' + encodeURIComponent(orgId));
     } catch {
       setMessage('Sign-in is temporarily unavailable. Try again.');
     } finally {

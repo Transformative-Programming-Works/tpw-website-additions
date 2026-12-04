@@ -17,6 +17,7 @@ Signpost for the `docs/` folder. For the rest of the repository, see `../AGENTS.
 
 | File | What it is |
 |---|---|
+| `squarespace-embedding.md` | Current Next.js routing/auth/data-access review, independent embed routes, subdomain deployment, Squarespace snippets and isolated integration tests. |
 | `html site archive/` | Retired static site, legacy server and Data API tooling, preserved for reference. See its README. |
 | `technical-guide.md` | How every part works and fits together, with the Google Apps Script back end in detail: its files, settings, requests and replies, the Sheet's columns, setting up a fresh copy, deploying changes, limits, sign-in, hosting and testing. |
 | `go-live-checklist.md` | The steps between today's prototype and real member data, in order: TPW's own accounts, real sign-in, closing the open dashboard feed, removing demo data, keeping public figures combined. |

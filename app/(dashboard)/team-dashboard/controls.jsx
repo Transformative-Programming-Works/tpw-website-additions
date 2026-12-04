@@ -95,6 +95,8 @@ export function AccountDrawer({ account, dialog, organizations, annualReport }) 
 }
 
 export function DashboardExports({ account }) {
+  const activeAccount = useRef(account);
+  activeAccount.current = account;
   const [busy, setBusy] = useState('');
   const [status, setStatus] = useState('');
   const container = useRef(null);
@@ -109,7 +111,7 @@ export function DashboardExports({ account }) {
       const history = await response.json();
       const submissions = history.submissions.filter(record => !scope || record.orgId === account);
       const { programHistoryCsv } = await import('../../../lib/reporting/exports.js');
-      if (!container.current?.isConnected || location.hash !== '#' + account) return;
+      if (!container.current?.isConnected || activeAccount.current !== account) return;
       const content = format === 'csv' ? programHistoryCsv(submissions) : JSON.stringify({
         coverage: 'Submission history, not latest-only; all submissions in the selected organization scope.',
         orgs: history.orgs, submissions

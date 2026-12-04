@@ -18,4 +18,10 @@ Install dependencies with `npm ci`, configure the environment variables document
 
 Run `npm run build` to check the production build and `npm run test:neon` to check submission validation. The browser smoke test runs with `npm run test:browser` against a running app and uses mocked reporting requests.
 
-See the [go-live checklist](docs/go-live-checklist.md) before accepting real member data.
+## Squarespace embeds
+
+Independent authenticated forms and dashboards are available at `/embed/log-data/`, `/embed/overview/`, `/embed/programs/`, `/embed/submissions/`, `/embed/submission-data/`, and `/embed/organizations/` (staff only). These reuse the standalone workflows and APIs, without the website header or member navigation.
+
+See [Squarespace embedding](docs/squarespace-embedding.md) for the architecture review, TPW subdomain setup, iframe snippets, authentication/browser limits, and isolated integration tests (`npm run test:embed`). The existing member portal does not need to be replaced.
+
+The existing reporting API is still a synthetic-data pilot (`DEMO_MODE=true`), not a production-data rollout. See the [go-live checklist](docs/go-live-checklist.md), noting that its static-site/Apps Script descriptions are historical; the embedding guide documents the current Next.js architecture.

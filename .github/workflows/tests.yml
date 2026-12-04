@@ -38,3 +38,10 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Install Postgres for isolated embed tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Test authenticated iframe integration with synthetic data
+        run: npm run test:embed
