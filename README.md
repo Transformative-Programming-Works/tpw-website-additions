@@ -20,7 +20,7 @@ Run `npm run build` to check the production build and `npm run test:neon` to che
 
 ## Squarespace embeds
 
-Independent forms and dashboards are available at `/embed/log-data/`, `/embed/overview/`, `/embed/programs/`, `/embed/submissions/`, `/embed/submission-data/`, and `/embed/organizations/` (staff only). These reuse the standalone workflows and APIs, without the website header or member navigation. Blank forms require no login; unsigned reports wait for TPW staff approval under Submissions. Dashboards and previous-entry prefill require login. Apply reporting migration `004_public_submission_review.sql` before deploying the updated form.
+Independent forms and dashboards are available at `/embed/log-data/`, `/embed/overview/`, `/embed/programs/`, `/embed/submissions/`, `/embed/submission-data/`, and `/embed/organizations/` (staff only). These reuse the standalone workflows and APIs, without the website header or member navigation. Blank forms require no login; unsigned reports wait for TPW staff approval under Submissions. Dashboards and previous-entry prefill require login. Apply reporting migrations `004_public_submission_review.sql` and `005_public_submission_privacy.sql` before deploying the updated form.
 
 See [Squarespace embedding](docs/squarespace-embedding.md) for the architecture review, TPW subdomain setup, iframe snippets, authentication/browser limits, and isolated integration tests (`npm run test:embed`). The existing member portal does not need to be replaced.
 

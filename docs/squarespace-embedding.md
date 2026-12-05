@@ -127,6 +127,9 @@ remain separate; Squarespace SSO is not part of this change.
   review time. Retrying an approval/rejection is idempotent. An existing report
   for that organization/quarter causes a conflict and leaves the claim pending:
   staff cannot accidentally overwrite it by approving a public submission.
+- The review table has row-level security with no non-owner policies, and no
+  grants to PUBLIC or Neon's `authenticated` Data API role. This prevents inherited
+  Data API defaults from exposing unsigned answers outside the staff-review API.
 - `POST /api/public-submissions/` accepts bounded JSON and exposes no read API.
   Repeated receipt IDs do not overwrite or reveal stored answers/review state.
   Organization IDs, approval metadata and program identities supplied by the
@@ -143,7 +146,8 @@ remain separate; Squarespace SSO is not part of this change.
   reports, so signing in cannot turn an unsigned attempt into a verified filing.
 
 **Migration required before deploying the updated form:** rehearse and apply
-`db/migrations/004_public_submission_review.sql` through the existing
+`db/migrations/004_public_submission_review.sql` and
+`db/migrations/005_public_submission_privacy.sql` through the existing
 `npm run db:migrate` workflow on an isolated database/branch first, then the
 intended deployment database. The local test fixture applies it automatically.
 Run the migration against the database used by the Vercel deployment before

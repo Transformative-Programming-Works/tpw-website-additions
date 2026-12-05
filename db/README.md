@@ -77,7 +77,10 @@ organizations through the staff dashboard.
 ## Public forms and approval
 
 Migration `004_public_submission_review.sql` adds the unsigned-submission queue.
-Run it through the same migration workflow, on an isolated database/branch first.
+Migration `005_public_submission_privacy.sql` enables owner-only row-level security
+and removes inherited PUBLIC/Data API grants, keeping answers private even when
+a Neon project grants other new tables to its `authenticated` role by default.
+Run both through the same migration workflow, on an isolated database/branch first.
 Public reports do not create organizations or write reporting tables. TPW staff
 assign an existing organization on approval; the shared submission store inserts
 its reporting record and changes the review status atomically. Rejected reports
