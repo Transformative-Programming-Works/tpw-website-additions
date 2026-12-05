@@ -4,7 +4,7 @@ import Login from './login.jsx';
 import DevelopmentPicker from './development-picker.jsx';
 import { developmentLoginEnabled } from '../../../lib/server/development-login.js';
 
-export default function SignIn({ id }) {
+export default function SignIn({ id, returnTo }) {
   const invitePage = Boolean(id);
   const authConfigured = Boolean(process.env.BETTER_AUTH_SECRET && process.env.BETTER_AUTH_URL && process.env.DATABASE_URL);
   const oneClick = authConfigured && developmentLoginEnabled();
@@ -13,7 +13,7 @@ export default function SignIn({ id }) {
     <div className="workspace-content">
       <section className="dashboard-heading"><div className="shell"><h1>Sign in</h1></div></section>
       <div className="shell dashboard-content">
-        <Login inviteId={invitePage ? id : undefined} configured={authConfigured} />
+        <Login inviteId={invitePage ? id : undefined} configured={authConfigured} returnTo={returnTo} />
         {showDevelopmentPicker && <section id="signin" aria-labelledby="signin-heading">
         <div className="view-heading"><h2 id="signin-heading">Development Picker</h2></div>
         {oneClick ? <DevelopmentPicker /> : <div className="signin-grid">

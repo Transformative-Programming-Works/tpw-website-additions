@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { recentQuarterStatus } from '../../../lib/reporting/submission-tracker.js';
 import { History } from './submission-history.jsx';
 import { useWorkspaceAccount } from './workspace.jsx';
+import PublicSubmissionReview from './public-submission-review.jsx';
 
 const heading = period => `Q${period.quarter} ${period.year}`;
 const orgLink = org => `/team-dashboard/organizations/?org=${encodeURIComponent(org.id)}#tpw`;
@@ -15,9 +16,12 @@ const defaults = { search: '', quarter: 'all', status: 'all', size: 10 };
 // two-card chooser that only led here anyway.
 export default function Submissions() {
   const account = useWorkspaceAccount();
+  const [reviewVersion, updateReview] = useState(0);
   return <main className="dashboard-layout"><div className="workspace-content">
     <section className="dashboard-heading"><div className="shell"><h1>Submissions</h1></div></section>
-    {account === 'tpw' ? <SubmissionTracker /> : account ? <History key={account} account={account} inline /> : <Link href="/sign-in/">Choose an account</Link>}
+    {account === 'tpw' ? <><link rel="stylesheet" href="/assets/public-submissions.css?v=1" />
+      <PublicSubmissionReview onReview={() => updateReview(value => value + 1)} />
+      <SubmissionTracker key={reviewVersion} /></> : account ? <History key={account} account={account} inline /> : <Link href="/sign-in/">Choose an account</Link>}
   </div></main>;
 }
 

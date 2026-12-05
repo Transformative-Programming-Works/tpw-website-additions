@@ -58,10 +58,7 @@ export default function Intake(props) {
   return <IntakeForm key={account} {...props} account={account} />;
 }
 
-// One scrolling report instead of a wizard: every section is on the page from the start, the
-// organisation is resolved by the server for signed-in members, and prefill from the last report
-// happens automatically. The only choice left is "start blank", which is a link, not a screen.
-function IntakeForm({ account, blank, organizationName, facilities = [] }) {
+function IntakeForm({ account, blank, organizationName, facilities = [], publicSubmission = false, loginHref }) {
   const [period, setPeriod] = useState(null);
   const [organization, setOrganization] = useState(organizationName ?? (account === 'tpw' ? '' : account === 'org-2' ? 'Org 2' : 'Org 1'));
   const [locations, setLocations] = useState([]);
@@ -82,7 +79,19 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
   const [prefilledFrom, setPrefilledFrom] = useState(null);
   const [prefillAttempt, setPrefillAttempt] = useState(0);
   const [done, setDone] = useState(false);
-  const key = 'tpw.react.submission:' + account;
+  const [website, setWebsite] = useState('');
+  const key = 'tpw.react.submission:' + (publicSubmission ? 'public' : account);
+  const restartHref = publicSubmission ? '?public=1' : '?account=' + encodeURIComponent(account);
+
+  // Public embeds must not depend on third-party browser storage being permitted.
+  function persistAttempt(attempt) {
+    try { localStorage.setItem(key, JSON.stringify(attempt)); }
+    catch (error) { if (!publicSubmission) throw error; }
+  }
+  function clearAttempt() {
+    try { localStorage.removeItem(key); }
+    catch (error) { if (!publicSubmission) throw error; }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -100,8 +109,8 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
         setLoaded(true);
         return;
       }
-    } catch { setError('Could not read the saved attempt.'); }
-    if (!blank && account !== 'tpw') {
+    } catch { if (!publicSubmission) setError('Could not read the saved attempt.'); }
+    if (!publicSubmission && !blank && account !== 'tpw') {
       setPrefilling(true);
       setPrefillFailed(false);
       fetch('/api/dashboard/?org=' + account, { signal: controller.signal }).then(response => {
@@ -134,7 +143,7 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
       setLoaded(true);
     }
     return () => controller.abort();
-  }, [account, blank, key, prefillAttempt]);
+  }, [account, blank, key, prefillAttempt, publicSubmission]);
 
   // Open a first program only once loading has finished. The state read here is from the same
   // render, so a bare `prefilling` check is not enough: `loaded` is set at the end of the fetch
@@ -163,7 +172,7 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
     const attempt = pending || {
       id: crypto.randomUUID(),
       submission: {
-        organization, orgId: account === 'tpw' ? undefined : account,
+        organization, orgId: publicSubmission || account === 'tpw' ? undefined : account,
         source: 'team-form', schemaVersion: 1, reportingPeriod: { quarter: period.quarter, year: Number(period.year) },
         submittedAt: new Date().toISOString(), prisons: locations,
         programs: programs.map(program => ({
@@ -176,19 +185,21 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
       }
     };
     try {
-      localStorage.setItem(key, JSON.stringify(attempt));
+      persistAttempt(attempt);
       setPending(attempt);
-      const response = await fetch('/api/submissions/?org=' + encodeURIComponent(account), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(attempt) });
+      const response = await fetch(publicSubmission ? '/api/public-submissions/' : '/api/submissions/?org=' + encodeURIComponent(account), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...attempt, ...(publicSubmission ? { website } : {}) }),
+      });
       const result = await response.json();
       if ([400, 413].includes(response.status)) {
-        localStorage.removeItem(key);
+        clearAttempt();
         setPending(null);
         throw new Error(result.error);
       }
-      if (!response.ok || result.id !== attempt.id) throw new Error('Could not confirm the submission. Retry to check the same attempt.');
+      if (!response.ok || result.id !== attempt.id || (publicSubmission && !result.queued)) throw new Error(result.error || 'Could not confirm the submission. Retry to check the same attempt.');
       setReceipt(result.id);
       setDone(true);
-      localStorage.setItem(key, JSON.stringify({ ...attempt, receipt: result.id }));
+      persistAttempt({ ...attempt, receipt: result.id });
     } catch (error) { setError(error.message || 'Could not save the submission.'); }
     finally { setSubmitting(false); }
   }
@@ -311,6 +322,7 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
   })();
 
   const missing = [
+    ...(organization.trim() ? [] : ['Enter your organization name']),
     ...(locations.length ? [] : ['Add at least one facility']),
     ...(locations.length && locations.some(location => !location.yards.length) ? ['Choose at least one yard at each facility'] : []),
     ...(programs.length ? [] : ['Add at least one program']),
@@ -321,20 +333,24 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
 
   return <main className="tpw-workspace"><div className="tpw-workspace-content">
     <h1 className="tpw-page-title" id="report-top">Log data</h1>
+    {publicSubmission && !done && <div className="public-form-note">
+      <a href={loginHref}>Sign in to use previous entries</a>
+      <label hidden aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></label>
+    </div>}
     <div className="quarter-preview">
       <div className="demo-form">
       {done ? <section id="submission-result" aria-labelledby="submission-heading">
         <div className="success-check" aria-hidden="true"><LuCheck /></div>
         <h2 className="form-title" id="submission-heading">You’re all set!</h2>
         <p className="submission-context">{organization} · Q{period.quarter} {period.year}</p>
-        <p id="submission-receipt" className="submit-status" role="status">Submitted to TPW. Reference {receipt}.</p>
+        <p id="submission-receipt" className="submit-status" role="status">{publicSubmission ? 'Received by TPW for review.' : 'Submitted to TPW.'} Reference {receipt}.</p>
         <div id="submission-totals" className="success-totals">
           <SuccessMetric value={submittedPrograms.length} label={submittedPrograms.length === 1 ? 'Program' : 'Programs'} />
           <SuccessMetric value={totals.participants} label="Participant enrollments" />
           <SuccessMetric value={totals.participantsCompleted} label="Participants completed" />
           <SuccessMetric value={submittedPrograms.reduce((sum, program) => sum + Number(program.courseHours) * counts(program.sites).participantsCompleted, 0)} label="Estimated completer-hours" />
         </div>
-        <button type="button" id="start-over" className="continue-button start-over" onClick={() => { localStorage.removeItem(key); location.replace(`?account=${account}`); }}>Start a new submission</button>
+        <button type="button" id="start-over" className="continue-button start-over" onClick={() => { clearAttempt(); location.replace(restartHref); }}>Start a new submission</button>
         {racDays > 1 && <section className="mock-impact" aria-labelledby="mock-impact-heading">
           <span className="mock-label">Estimate</span>
           <h3 id="mock-impact-heading">A glimpse of your impact</h3>
@@ -400,19 +416,19 @@ function IntakeForm({ account, blank, organizationName, facilities = [] }) {
           {prefilling && <span>Loading your last report…</span>}
           {!prefilling && prefilledFrom && <>
             <span>Filled in from your last report (Q{prefilledFrom.quarter} {prefilledFrom.year}).</span>
-            <a href={`?account=${account}&blank=1`}>Start blank</a>
+            <a href={restartHref + '&blank=1'}>Start blank</a>
           </>}
           {!prefilling && prefillFailed && <>
             <span>Could not load previous entries. Try again or start blank.</span>
             <button type="button" onClick={retryPrefill}>Retry loading</button>
-            <a href={`?account=${account}&blank=1`}>Start blank</a>
+            <a href={restartHref + '&blank=1'}>Start blank</a>
           </>}
           </div>
         </div>}
 
         <section id="reporting-period" className="report-section" aria-labelledby="reporting-period-heading">
-          <h2 id="reporting-period-heading" className="report-heading">{account === 'tpw' ? 'Organization and reporting period' : 'Reporting period'}</h2>
-          {account === 'tpw' && <label className="form-field"><span className="field-label">Organization</span>
+          <h2 id="reporting-period-heading" className="report-heading">{publicSubmission || account === 'tpw' ? 'Organization and reporting period' : 'Reporting period'}</h2>
+          {(publicSubmission || account === 'tpw') && <label className="form-field"><span className="field-label">Organization</span>
             <input id="organization" autoComplete="organization" maxLength={120} aria-required="true"
               placeholder="Organization name" value={organization} onChange={event => setOrganization(event.target.value)} /></label>}
           {period ? <>

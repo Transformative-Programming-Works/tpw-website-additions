@@ -3,7 +3,8 @@
 import { LuChevronDown, LuX } from 'react-icons/lu';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { EmbedAccountContext } from '../../../lib/embed-context.js';
 
 const validAccount = value => typeof value === 'string' && /^(tpw|org-[a-z0-9-]+)$/.test(value);
 const websiteLinks = [
@@ -26,10 +27,18 @@ function readAccount() {
 }
 
 export function useWorkspaceAccount() {
-  return useSyncExternalStore(subscribe, readAccount, () => '');
+  const embeddedAccount = useContext(EmbedAccountContext);
+  const selected = useSyncExternalStore(subscribe, readAccount, () => '');
+  return embeddedAccount ?? selected;
 }
 
 export default function Workspace({ children }) {
+  const pathname = usePathname();
+  // Embed pages retain shared styles, not the standalone navigation or its effects.
+  return pathname.startsWith('/embed/') ? children : <StandaloneWorkspace>{children}</StandaloneWorkspace>;
+}
+
+function StandaloneWorkspace({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const fragmentAccount = useSyncExternalStore(subscribe, readAccount, () => '');

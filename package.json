@@ -21,6 +21,7 @@
     "db:import-demo": "node --env-file-if-exists=.env.local --env-file-if-exists=.env lib/scripts/neon-import-demo.mjs",
     "test:neon": "node --test lib/tests/neon/*.test.mjs",
     "test:browser": "node lib/tests/browser/next-workspace.mjs",
+    "test:embed": "node lib/tests/browser/embeds.mjs",
     "db:auth-setup": "node --env-file-if-exists=.env.local --env-file-if-exists=.env lib/scripts/auth-setup.mjs"
   },
   "engines": {
