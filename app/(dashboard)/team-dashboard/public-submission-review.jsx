@@ -80,8 +80,8 @@ function ReviewCard({ item, organizations, busy, review }) {
       event.preventDefault();
       if (verified && orgId) review(item.id, 'approve', orgId);
     }}>
-      <label>Verified organization
-        <select required value={orgId} disabled={!!busy} onChange={event => { setOrgId(event.target.value); setVerified(false); }}>
+      <label><span id={'review-org-label-' + item.id}>Verified organization</span>
+        <select aria-labelledby={'review-org-label-' + item.id} required value={orgId} disabled={!!busy} onChange={event => { setOrgId(event.target.value); setVerified(false); }}>
           <option value="">Choose an organization</option>
           {organizations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}
         </select>
