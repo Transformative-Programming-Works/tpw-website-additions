@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { authClient } from '../../../lib/server/auth-client.js';
-import { safeEmbedReturnTo } from '../../../lib/embedding.js';
+import { safeLoginReturnTo } from '../../../lib/embedding.js';
 
 export default function Login({ configured, inviteId, returnTo }) {
   const [register, setRegister] = useState(Boolean(inviteId));
@@ -47,7 +47,7 @@ export default function Login({ configured, inviteId, returnTo }) {
       }
       if (!response.ok) throw new Error('Could not load membership');
       const { orgId } = await response.json();
-      location.replace(safeEmbedReturnTo(returnTo) || '/team-dashboard/#' + encodeURIComponent(orgId));
+      location.replace(safeLoginReturnTo(returnTo) || '/team-dashboard/#' + encodeURIComponent(orgId));
     } catch {
       setMessage('Sign-in is temporarily unavailable. Try again.');
     } finally {

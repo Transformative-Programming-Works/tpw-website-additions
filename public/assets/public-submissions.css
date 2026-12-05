@@ -1,0 +1,15 @@
+.public-form-note { padding: 16px 20px; margin: 0 0 24px; border: 1px solid #d4e2d6; border-radius: 12px; background: #f5f8f4; }
+.public-form-note p { margin: 0 0 8px; }
+.public-form-note p:last-of-type { margin-bottom: 0; }
+.public-review { margin-block: 28px; padding: 20px; border: 1px solid #d4e2d6; border-radius: 12px; background: #f5f8f4; overflow-wrap: anywhere; }
+.public-review h2 { margin: 0 0 8px; font-size: 24px; }
+.public-review-list { display: grid; gap: 16px; }
+.public-review-card { background: #fff; border: 1px solid #d4e2d6; border-radius: 10px; padding: 16px; min-width: 0; }
+.public-review-card h3 { margin: 0 0 8px; font-size: 20px; }
+.public-review-card details { margin-block: 16px; }
+.public-review-card li { margin-block: 12px; }
+.public-review-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 16px; }
+.public-review-actions label { display: grid; gap: 6px; width: 100%; max-width: 420px; }
+.public-review-actions select { width: 100%; min-width: 0; padding: 10px; font: inherit; }
+.public-review-actions button, .public-review > button, .public-review nav button { padding: 10px 14px; font: inherit; cursor: pointer; }
+.public-review nav { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }

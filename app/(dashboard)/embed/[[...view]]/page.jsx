@@ -24,6 +24,7 @@ export default async function EmbedPage({ params, searchParams }) {
   const returnQuery = new URLSearchParams();
   if (requested) returnQuery.set('account', requested);
   if (query.blank === '1') returnQuery.set('blank', '1');
+  if (query.prefill === '1') returnQuery.set('prefill', '1');
   const returnTo = '/embed/' + name + '/' + (returnQuery.size ? '?' + returnQuery : '');
   const signInUrl = '/sign-in/?returnTo=' + encodeURIComponent(returnTo);
 
@@ -35,14 +36,16 @@ export default async function EmbedPage({ params, searchParams }) {
     access = { status: 503 };
   }
   let content;
-  if (access.status === 401) {
+  if (name === 'log-data') {
+    content = <LogData searchParams={searchParams} embedded />;
+  } else if (access.status === 401) {
     content = <main className="tpw-embed-access">
       <h1>Sign in to TPW</h1>
       <Login configured returnTo={returnTo} />
       <p>If sign-in does not stay connected here, <a href={signInUrl} target="_blank" rel="noopener noreferrer">sign in in a new tab</a> to use this view there. On TPW’s website, you can return here and check sign-in again.</p>
       <a href={returnTo}>Check sign-in again</a>
     </main>;
-  } else if (access.status || (name === 'organizations' && !access.staff) || (name === 'log-data' && !access.canSubmit)) {
+  } else if (access.status || (name === 'organizations' && !access.staff)) {
     content = <main className="tpw-embed-access">
       <h1>{access.status === 503 ? 'Reporting is temporarily unavailable' : 'Organization access required'}</h1>
       <p>{access.status === 503 ? 'Please try again later or contact membership@thetpw.org.'
@@ -52,7 +55,6 @@ export default async function EmbedPage({ params, searchParams }) {
     </main>;
   } else {
     content = {
-      'log-data': <LogData searchParams={Promise.resolve({ ...query, account: access.orgId })} />,
       overview: <Overview />,
       programs: <Programs />,
       organizations: <Organizations />,
