@@ -1,8 +1,8 @@
 'use client';
 
-import { LuArrowLeft, LuArrowRight, LuCheck, LuChevronRight, LuCircleAlert, LuMinus, LuPlus, LuX } from 'react-icons/lu';
+import { LuCheck, LuChevronRight, LuCircleAlert, LuPlus, LuX, LuInfo } from 'react-icons/lu';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { currentReportingPeriod } from '../../../lib/reporting/reporting-period.js';
 
 function SuccessMetric({ value, label, roll }) {
@@ -45,6 +45,7 @@ const counts = sites => sites.reduce((total, site) => ({
   participants: total.participants + Number(site.participants || 0),
   participantsCompleted: total.participantsCompleted + Number(site.completed || 0)
 }), { participants: 0, participantsCompleted: 0 });
+const isReady = program => Boolean(program.status) && program.sites.length > 0;
 
 export default function Intake(props) {
   const [hashAccount, setHashAccount] = useState('');
@@ -59,63 +60,25 @@ export default function Intake(props) {
 
 function IntakeForm({ account, blank, organizationName, facilities = [], publicSubmission = false, loginHref }) {
   const [period, setPeriod] = useState(null);
-  const [step, setStep] = useState(blank || account === 'tpw' ? 'organization' : 'choice');
   const [organization, setOrganization] = useState(organizationName ?? (account === 'tpw' ? '' : account === 'org-2' ? 'Org 2' : 'Org 1'));
   const [locations, setLocations] = useState([]);
+  // Set as soon as the member edits anything, so a slow prefill response cannot overwrite it.
+  const userChanged = useRef(false);
   const [programs, setPrograms] = useState([]);
-  const formRoot = useRef(null);
-  const transitioning = useRef(false);
-  const enteringStep = useRef(null);
-
-  function waitForAnimation(element) {
-    return Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})));
-  }
-
-  async function goToStep(next) {
-    if (transitioning.current) return;
-    const outgoing = formRoot.current?.querySelector(':scope > .question-step');
-    if (!outgoing) {
-      setStep(next);
-      return;
-    }
-    transitioning.current = true;
-    outgoing.inert = true;
-    outgoing.classList.add('leaving');
-    await waitForAnimation(outgoing);
-    if (!outgoing.isConnected) return;
-    enteringStep.current = next;
-    setStep(next);
-  }
-
-  useLayoutEffect(() => {
-    if (enteringStep.current !== step) return;
-    const incoming = formRoot.current.querySelector(':scope > .question-step');
-    enteringStep.current = null;
-    if (!incoming) {
-      transitioning.current = false;
-      return;
-    }
-    incoming.classList.add('entering');
-    const heading = incoming.querySelector('h2');
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-      heading.scrollIntoView({ block: 'nearest' });
-    }
-    waitForAnimation(incoming).then(() => {
-      incoming.classList.remove('entering');
-      transitioning.current = false;
-    });
-  }, [step]);
-
   const [editing, setEditing] = useState(null);
+  const carried = useRef(new Set());
+  const autoOpened = useRef(false);
+  const [problems, setProblems] = useState([]);
   const [pending, setPending] = useState(null);
   const [receipt, setReceipt] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [prefilling, setPrefilling] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [prefillFailed, setPrefillFailed] = useState(false);
-  const [usePrevious, setUsePrevious] = useState(false);
+  const [prefilledFrom, setPrefilledFrom] = useState(null);
   const [prefillAttempt, setPrefillAttempt] = useState(0);
+  const [done, setDone] = useState(false);
   const [website, setWebsite] = useState('');
   const key = 'tpw.react.submission:' + (publicSubmission ? 'public' : account);
   const restartHref = publicSubmission ? '?public=1' : '?account=' + encodeURIComponent(account);
@@ -132,12 +95,13 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
         setLocations(saved.submission.prisons);
         setPrograms(saved.submission.programs);
         setReceipt(saved.receipt || '');
-        setStep(saved.receipt ? 'done' : 'review');
+        setDone(Boolean(saved.receipt));
+        setLoaded(true);
         return;
       }
     } catch { setError('Could not read the saved attempt.'); }
     if (!publicSubmission && !blank && account !== 'tpw') {
-      setBusy(true);
+      setPrefilling(true);
       setPrefillFailed(false);
       fetch('/api/dashboard/?org=' + account, { signal: controller.signal }).then(response => {
         if (!response.ok) throw new Error();
@@ -156,23 +120,45 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
           });
           return { ...newProgram(), id: program.id || crypto.randomUUID(), name: program.name, courseHours: program.courseHours ?? 0, sites };
         });
+        if (userChanged.current) return;
         setOrganization(data.org.name);
         setLocations([...locations.values()]);
         setPrograms(previous);
+        if (latest?.reportingPeriod?.quarter) setPrefilledFrom(latest.reportingPeriod);
+        setLoaded(true);
 
       }).catch(() => { if (!controller.signal.aborted) setPrefillFailed(true); })
-        .finally(() => { if (!controller.signal.aborted) setBusy(false); });
+        .finally(() => { if (!controller.signal.aborted) { setPrefilling(false); setLoaded(true); } });
+    } else {
+      setLoaded(true);
     }
     return () => controller.abort();
   }, [account, blank, key, prefillAttempt, publicSubmission]);
 
+  // Open a first program only once loading has finished. The state read here is from the same
+  // render, so a bare `prefilling` check is not enough: `loaded` is set at the end of the fetch
+  // (and immediately for ?blank=1 or the staff view), so prefill and a recovered attempt have
+  // already been applied before this can open a blank editor over them.
   useEffect(() => {
-    if (step === 'choice' && usePrevious && !busy && !prefillFailed) setStep('quarter');
-  }, [step, usePrevious, busy, prefillFailed]);
+    if (!loaded || prefillFailed || done || pending || editing || autoOpened.current) return;
+    autoOpened.current = true;
+    // Carried-forward programs open straight away, once: the member has to fill them in anyway,
+    // and collapsing a row afterwards must stay collapsed.
+    if (!programs.length) { setEditing(newProgram()); return; }
+    const waiting = programs.find(program => !isReady(program));
+    if (waiting) setEditing(waiting);
+  }, [loaded, prefillFailed, done, pending, editing, programs]);
+
+  function retryPrefill() {
+    setPrefillFailed(false);
+    setPrefilling(true);
+    setPrefillAttempt(attempt => attempt + 1);
+  }
 
   async function submit() {
     setError('');
-    setBusy(true);
+    if (!organization.trim()) { setError('Enter an organization name.'); return; }
+    setSubmitting(true);
     const attempt = pending || {
       id: crypto.randomUUID(),
       submission: {
@@ -202,10 +188,10 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
       }
       if (!response.ok || result.id !== attempt.id || (publicSubmission && !result.queued)) throw new Error(result.error || 'Could not confirm the submission. Retry to check the same attempt.');
       setReceipt(result.id);
-      goToStep('done');
+      setDone(true);
       localStorage.setItem(key, JSON.stringify({ ...attempt, receipt: result.id }));
     } catch (error) { setError(error.message || 'Could not save the submission.'); }
-    finally { setBusy(false); }
+    finally { setSubmitting(false); }
   }
 
   const submittedPrograms = pending?.submission.programs || programs;
@@ -213,237 +199,141 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
   const racDays = submittedPrograms.reduce((sum, program) => sum +
     Math.min(40, Math.floor(Number(program.courseHours) / 52) * 10) * counts(program.sites).participantsCompleted, 0);
 
+  function markKey(code, yard, key) { return [code, yard, key].join('\u0000'); }
+  // Strong-app behaviour: the first ticked yard at a facility is the template. A value typed there
+  // fills the same field on the facility's other ticked yards that are still empty. Values the
+  // member typed are never overwritten, and a completion is never copied onto a yard where it
+  // would exceed that yard's enrolment.
+  function setYardCount(code, yard, key, value) {
+    carried.current.delete(markKey(code, yard, key));
+    setEditing(current => {
+      if (!current) return current;
+      const sites = current.sites;
+      const firstIndex = 0;
+      const isTemplate = sites[firstIndex]?.facilityCode === code && sites[firstIndex]?.yard === yard;
+      const carry = isTemplate && String(value).trim() !== '';
+      const mirrors = new Set();
+      if (carry) for (const site of sites) {
+        if (site.facilityCode === code && site.yard === yard) continue;
+        const mark = markKey(code, site.yard, key);
+        if (!carried.current.has(mark) && String(site[key] ?? '').trim() !== '') continue;
+        if (key === 'completed' && Number(value) > Number(site.participants || 0)) continue;
+        mirrors.add(site.facilityCode + '\u0000' + site.yard);
+      }
+      for (const name of mirrors) { const [c, y] = name.split('\u0000'); carried.current.add(markKey(c, y, key)); }
+      return { ...current, sites: current.sites.map(site => {
+        if (site.facilityCode === code && site.yard === yard) return { ...site, [key]: value };
+        return mirrors.has(site.facilityCode + '\u0000' + site.yard) ? { ...site, [key]: value } : site;
+      }) };
+    });
+  }
+  function forgetCarried(code, yard) {
+    for (const key of ['participants', 'completed']) carried.current.delete(markKey(code, yard, key));
+  }
+
   function cancelProgramEdit() {
     setError('');
+    setProblems([]);
     setEditing(programs.length ? null : newProgram());
+  }
+
+  function removeLocation(location) {
+    userChanged.current = true;
+    setLocations(list => list.filter(item => item.code !== location.code));
+    setPrograms(list => list.map(program => ({ ...program, sites: program.sites.filter(site => site.facilityCode !== location.code) })));
+    setEditing(current => current ? {
+      ...current,
+      selectedFacilityCodes: (current.selectedFacilityCodes ?? [...new Set(current.sites.map(site => site.facilityCode))]).filter(code => code !== location.code),
+      sites: current.sites.filter(site => site.facilityCode !== location.code)
+    } : current);
+  }
+
+  function toggleYard(location, yard, checked) {
+    userChanged.current = true;
+    setLocations(list => list.map(item => item === location
+      ? { ...item, yards: checked ? [...item.yards, yard] : item.yards.filter(value => value !== yard) }
+      : item));
+    if (checked) return;
+    const drop = site => !(site.facilityCode === location.code && site.yard === yard);
+    setPrograms(list => list.map(program => ({ ...program, sites: program.sites.filter(drop) })));
+    setEditing(current => current ? { ...current, sites: current.sites.filter(drop) } : current);
+  }
+
+  // Every problem is listed in one place at the top of the editor, in the order the fields appear,
+  // and each line moves focus to the field it is about. Native validation bubbles are off, so
+  // nothing is reported in a place a member has already scrolled past.
+  function collectProblems(program) {
+    const found = [];
+    if (!program.name.trim()) found.push({ id: 'program-name', text: 'Enter the program’s name.' });
+    if (!program.status) found.push({ id: 'program-status', text: 'Choose a schedule status.' });
+    if (program.status !== 'Planned' && !program.startDate) found.push({ id: 'program-start', text: 'Enter the date the program started.' });
+    if (program.status === 'Completed' && !program.endDate) found.push({ id: 'program-end', text: 'Enter the date the program ended.' });
+    if (program.startDate && program.endDate && program.endDate < program.startDate) {
+      found.push({ id: 'program-end', text: 'The end date is before the start date.' });
+    }
+    if (!program.sites.length) found.push({ id: 'program-facilities', text: 'Tick at least one yard where this program runs.' });
+    for (const site of program.sites) {
+      const where = site.facilityCode + ' ' + site.yard;
+      const enrolledId = 'count-' + site.facilityCode + '-' + site.yard + '-participants';
+      const completedId = 'count-' + site.facilityCode + '-' + site.yard + '-completed';
+      if (String(site.participants).trim() === '') found.push({ id: enrolledId, text: 'Enter how many were enrolled at ' + where + '.' });
+      if (String(site.completed).trim() === '') found.push({ id: completedId, text: 'Enter how many completed at ' + where + '.' });
+      if (String(site.participants).trim() !== '' && Number(site.completed) > Number(site.participants)) {
+        found.push({ id: completedId, text: 'At ' + where + ', completed is more than enrolled.' });
+      }
+    }
+    return found;
   }
 
   function saveProgram(event) {
     event.preventDefault();
-    if (!editing.name.trim()) { setError('Enter a program name.'); return; }
-    if (!editing.sites.length) { setError('Select at least one yard.'); return; }
-    if (editing.sites.some(site => Number(site.completed) > Number(site.participants))) {
-      setError('Completed cannot exceed enrollment at a yard.'); return;
-    }
+    userChanged.current = true;
+    const found = collectProblems(editing);
+    setProblems(found);
+    if (found.length) { setError(''); return; }
     const { selectedFacilityCodes, ...program } = editing;
     setPrograms(list => list.some(item => item.id === program.id)
       ? list.map(item => item.id === program.id ? program : item) : [...list, program]);
     setEditing(null);
     setError('');
+    setProblems([]);
   }
 
+  // The quarter the member picked, as real dates, so the date fields and the period
+  // heading say the same thing instead of leaving them to work it out.
+  const quarterRange = (() => {
+    const quarter = Number(period?.quarter), year = Number(period?.year);
+    if (!quarter || quarter < 1 || quarter > 4 || !year) return null;
+    const first = new Date(Date.UTC(year, (quarter - 1) * 3, 1));
+    const last = new Date(Date.UTC(year, quarter * 3, 0));
+    const iso = date => date.toISOString().slice(0, 10);
+    const long = date => date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    return { start: iso(first), end: iso(last), label: long(first) + ' – ' + long(last) };
+  })();
+
+  const missing = [
+    ...(organization.trim() ? [] : ['Enter your organization name']),
+    ...(locations.length ? [] : ['Add at least one facility']),
+    ...(locations.length && locations.some(location => !location.yards.length) ? ['Choose at least one yard at each facility'] : []),
+    ...(programs.length ? [] : ['Add at least one program']),
+    ...(programs.some(program => !isReady(program)) ? ['Finish each program’s status and yards'] : [])
+  ];
+  // A recovered attempt already holds its answers, so the checklist does not apply to it.
+  const canSubmit = !prefilling && !submitting && !editing && (pending ? true : !missing.length);
+
   return <main className="tpw-workspace"><div className="tpw-workspace-content">
-    <h1 className="tpw-page-title">Log data</h1>
-    {publicSubmission && step !== 'done' && <aside className="public-form-note">
-      <p>No login needed. Blank submissions are sent to TPW for review before they appear in reporting.</p>
-      <p><a href={loginHref}>Sign in to use previous entries</a> from your organization’s last report.</p>
+    <h1 className="tpw-page-title" id="report-top">Log data</h1>
+    {publicSubmission && !done && <div className="public-form-note">
+      <a href={loginHref}>Sign in to use previous entries</a>
       <label hidden aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></label>
-    </aside>}
-    <div className="quarter-preview"><div className="demo-form" ref={formRoot}>
-      {error && !editing && <p role="alert">{error}</p>}
-      {step === 'choice' && <section className="question-step prefill-loading">
-        <h2 className="form-title">How would you like to start?</h2>
-        {prefillFailed && <p role="alert">Could not load previous entries. Try again or start blank.</p>}
-        <button type="button" className="continue-button" onClick={() => {
-          setUsePrevious(true);
-          if (prefillFailed) {
-            setPrefillFailed(false);
-            setBusy(true);
-            setPrefillAttempt(attempt => attempt + 1);
-          }
-        }}>{prefillFailed ? 'Retry loading' : 'Use previous entries'}</button>
-        <span>or</span>
-        <a href={restartHref + '&blank=1'}>Start blank</a>
-      </section>}
-      {step === 'organization' && <form id="organization-step" className="question-step" onSubmit={event => {
-        event.preventDefault();
-        if (organization.trim()) goToStep('quarter');
-      }}>
-        <p className="step-label">Step 1 · Organization</p>
-        <h2 className="form-title">What is your organization’s name?</h2>
-        <div className="form-field">
-          <label htmlFor="organization">Organization</label>
-          <input id="organization" autoComplete="organization" maxLength={120} placeholder="Enter your organization’s full name"
-            aria-describedby="organization-help" required readOnly={!publicSubmission && account !== 'tpw'} value={organization}
-            onChange={event => setOrganization(event.target.value)} />
-          <p className="yard-hint" id="organization-help">{publicSubmission ? 'Enter the full organization name. TPW will verify it when reviewing this submission.' : 'Your organization is taken from your signed-in account.'}</p>
-        </div>
-        <button className="continue-button" type="submit">Continue <LuArrowRight aria-hidden="true" /></button>
-      </form>}
-      {step === 'quarter' && period && !busy && !prefillFailed && <form className="question-step entering" onSubmit={event => { event.preventDefault(); goToStep('facilities'); }}>
-        {usePrevious && <div className="prefill-note">
-          This form is prefilled with your previous entries. <a href={restartHref + '&blank=1'}>Start blank instead</a>.
-        </div>}
-        <p className="step-label">Reporting period</p><h2 className="form-title">Which quarter are you reporting for?</h2>
-        <p className="form-hint">We’ve selected the current quarter. Change it to report for a different period.</p>
-        <fieldset className="quarter-options"><legend className="sr-only">Reporting quarter</legend>
-          {['Jan – Mar', 'Apr – Jun', 'Jul – Sep', 'Oct – Dec'].map((months, index) => <label key={months}>
-            <input type="radio" name="quarter" checked={period.quarter === index + 1} onChange={() => setPeriod({ ...period, quarter: index + 1 })} />
-            <span><strong>Q{index + 1}</strong><small>{months}</small></span>
-          </label>)}
-        </fieldset>
-        <div className="form-field"><label htmlFor="reporting-year">Year</label><input id="reporting-year" type="number" required min="2000" max="2200" value={period.year} onChange={event => setPeriod({ ...period, year: event.target.value })} /></div>
-        <div className="next-actions"><button className="continue-button" disabled={busy || prefillFailed}>Continue <LuArrowRight aria-hidden="true" /></button></div>
-      </form>}
-      {step === 'facilities' && <section className="question-step" id="facilities-step">
-
-        <div className="organization-summary"><span>Organization: <strong>{organization}</strong></span></div>
-        <div className="organization-summary"><span>Reporting period: <strong>Q{period?.quarter} {period?.year}</strong></span>
-        </div>
-        <div className="form-step-header">
-          <p className="step-label">Step 2 · Facilities</p>
-          <button type="button" className="continue-button" onClick={() => goToStep('quarter')}><LuArrowLeft aria-hidden="true" /> Back</button>
-        </div>
-        <h2 className="form-title">Which facilities do you operate in?</h2>
-        <p className="form-hint">Select each facility where you operate, then check all the yards you work in at that facility.</p>
-        <div id="facility-cards" className="facility-cards">
-        {locations.map((location, index) => <div className="facility-card active" style={facilityStyle(index)} key={location.code}><div className="prison-card-header"><strong className="choose">{location.name}</strong>
-          <button type="button" className="remove" aria-label={`Remove ${location.name}`} onClick={() => setLocations(locations.filter(item => item.code !== location.code))}><LuX aria-hidden="true" /></button></div>
-          <fieldset className="yard-choices"><legend>Yards you operate in</legend><p className="yard-hint">Select all that apply.</p>{[...new Set(['A Yard', 'B Yard', 'C Yard', 'D Yard', 'E Yard', 'F Yard', 'North', 'South', 'Reception', 'Ad Seg', ...location.yards])].map(yard =>
-            <label key={yard}><input type="checkbox" checked={location.yards.includes(yard)}
-              onChange={event => setLocations(locations.map(item => item === location ? { ...item, yards: event.target.checked ? [...item.yards, yard] : item.yards.filter(value => value !== yard) } : item))} />{yard}</label>)}
-          </fieldset>
-          <form className="yard-add" onSubmit={event => {
-            event.preventDefault();
-            const yard = new FormData(event.currentTarget).get('yard').trim();
-            if (yard && !location.yards.includes(yard)) setLocations(locations.map(item => item === location ? { ...item, yards: [...item.yards, yard] } : item));
-            event.currentTarget.reset();
-          }}><label htmlFor={`yard-${location.code}`}>Yard not listed?</label><div className="yard-add-row"><input id={`yard-${location.code}`} name="yard" required maxLength={100} /><button aria-label="Add yard">Add</button></div></form>
-        </div>)}
-        </div>
-        <label className="form-field"><span className="field-label">Add a facility</span> <select value="" onChange={event => {
-          const code = event.target.value;
-          const facility = facilities.find(item => item.code === code);
-          if (facility) setLocations([...locations, { ...facility, yards: [] }]);
-        }}><option value="">Select a facility</option>{facilities.filter(item => !locations.some(location => location.code === item.code)).map(item =>
-          <option value={item.code} key={item.code}>{item.name}</option>)}</select></label>
-        <div className="next-actions">
-          <button className="continue-button" disabled={!locations.length || locations.some(item => !item.yards.length)} onClick={() => {
-            setPrograms(programs.map(program => ({ ...program, sites: program.sites.filter(site => locations.some(item => item.code === site.facilityCode && item.yards.includes(site.yard))) })));
-            if (!programs.length && !editing) setEditing(newProgram());
-            goToStep('review');
-          }}>Continue to programs <LuArrowRight aria-hidden="true" /></button>
-        </div>
-      </section>}
-      {step === 'review' && <section id="programs-step" className="question-step">
-        <aside className="program-sidebar" aria-label="Facilities and yards">
-          <div className="organization-summary"><span>Your facilities &amp; yards</span>{!pending && <button onClick={() => goToStep('facilities')}>Edit facilities</button>}</div>
-          <ul id="prison-summary" className="prison-summary">{locations.map((location, index) => <li style={facilityStyle(index)} className="facility-card active" key={location.code}><details open={locations.length < 3}><summary className="intake-disclosure"><LuChevronRight aria-hidden="true" /><strong>{location.name}</strong> <span className="program-count">{programs.filter(program => program.sites.some(site => site.facilityCode === location.code)).length} programs</span></summary>
-            {location.yards.map(yard => <div className="summary-yard" key={yard}><h4>{yard}</h4>{programs.filter(program => program.sites.some(site => site.facilityCode === location.code && site.yard === yard)).map(program => <p key={program.id}>{program.name}</p>)}{!programs.some(program => program.sites.some(site => site.facilityCode === location.code && site.yard === yard)) && <p className="yard-hint">No programs added yet</p>}</div>)}</details>
-          </li>)}</ul>
-        </aside>
-        <div className="program-editor">
-        <div className="form-step-header">
-          <p className="step-label">Step 3 · Programs</p>
-          {!pending && <button type="button" className="continue-button" onClick={() => goToStep('facilities')}><LuArrowLeft aria-hidden="true" /> Back</button>}
-        </div>
-        <h2 className="form-title">What programs do you run?</h2>
-        <p className="form-hint">Add each program, select a facility, then choose the yards where that program runs.</p>
-        {editing && <ol className="added-programs"><li className="is-open"><form className="program-card question-step" onSubmit={saveProgram} onChange={() => setError('')} onInvalid={event => {
-          if (!event.target.form.querySelector('input:invalid, select:invalid, textarea:invalid')?.isSameNode(event.target)) return;
-          const label = event.target.labels?.[0]?.querySelector('.field-label, .yard-count-label')?.textContent;
-          setError(label ? `${label}: ${event.target.validationMessage}` : event.target.validationMessage);
-        }}><div className="organization-summary"><h3 className="form-title">{editing.name || 'New program'}</h3>
-          <button className="program-remove" type="button" onClick={cancelProgramEdit}>{programs.some(program => program.id === editing.id) ? 'Cancel editing' : 'Remove'}</button></div>
-          <label className="form-field"><span className="field-label">Program Name</span> <input required maxLength={120} placeholder="Enter your program name" value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })} /></label>
-          <fieldset className="prison-options"><legend>Which facilities does this program apply to?</legend>
-          <div className="program-assignments">{locations.map((location, index) => {
-            const selectedCodes = editing.selectedFacilityCodes ?? [...new Set(editing.sites.map(site => site.facilityCode))];
-            const selected = selectedCodes.includes(location.code);
-            const siteFor = yard => ({ facilityCode: location.code, yard, participants: '', completed: '' });
-            return <div className="assignment-row" style={facilityStyle(index)} key={location.code}>
-              <label><input type="checkbox" checked={selected} onChange={() => setEditing({
-                ...editing,
-                selectedFacilityCodes: selected ? selectedCodes.filter(code => code !== location.code) : [...selectedCodes, location.code],
-                sites: selected ? editing.sites.filter(site => site.facilityCode !== location.code) : editing.sites
-              })} />{location.name}</label>
-              {selected && <fieldset className="program-yards"><legend>Yards for this program</legend>
-                <p className="yard-hint">Choose the yards where this program runs.</p>
-                {location.yards.map(yard => {
-                  const site = editing.sites.find(item => item.facilityCode === location.code && item.yard === yard);
-                  return <label key={yard}><input type="checkbox" checked={!!site} onChange={() => setEditing({
-                    ...editing, sites: site ? editing.sites.filter(item => item !== site) : [...editing.sites, siteFor(yard)]
-                  })} />{yard}</label>;
-                })}
-              </fieldset>}
-            </div>;
-          })}</div>
-          </fieldset>
-          <div className="count-row"><label className="form-field">
-            <span className="field-label">Course Hours <span className="label-note">(per participant)</span></span>
-            <NumberStepper value={editing.courseHours} onChange={courseHours => setEditing({ ...editing, courseHours })} fractional />
-          </label></div>
-          <label className="form-field"><span className="field-label">Schedule Status</span> <select required value={editing.status} onChange={event => setEditing({ ...editing, status: event.target.value })}>
-            <option value="" disabled>Select a status</option>
-            {['Planned', 'In Progress', 'Completed'].map(status => <option key={status}>{status}</option>)}</select></label>
-          <div className="date-row">{[[ 'startDate', 'Start Date'], ['endDate', 'End Date']].map(([key, label]) =>
-            <label className="form-field" key={key}><span className="field-label">{label}</span> <input type={key === 'courseHours' ? 'number' : 'date'} min={key === 'courseHours' ? 0 : key === 'endDate' ? editing.startDate : undefined} step="any"
-              required={key === 'startDate' ? ['In Progress', 'Completed'].includes(editing.status) : key === 'endDate' && editing.status === 'Completed'}
-              value={editing[key]} onChange={event => setEditing({ ...editing, [key]: event.target.value })} /></label>)}</div>
-
-          <fieldset className="yard-numbers"><legend>Participants at each yard</legend>
-            <div className="yard-number-rows">{editing.sites.map(site =>
-              <div className={`yard-number-row${Number(site.completed) > Number(site.participants || 0) ? ' yard-number-invalid' : ''}`} style={facilityStyle(locations.findIndex(location => location.code === site.facilityCode))} key={JSON.stringify([site.facilityCode, site.yard])}>
-                <strong className="yard-number-place">{site.facilityCode} · {site.yard}</strong>
-                {[['participants', 'Participants enrolled'], ['completed', 'Completed']].map(([key, label]) =>
-                  <label className="yard-count" key={key}><span className="yard-count-label">{label}</span>
-                    <NumberStepper value={site[key]} onChange={value => setEditing({
-                      ...editing, sites: editing.sites.map(item => item === site ? { ...item, [key]: value } : item)
-                    })} />
-                  </label>)}
-                {Number(site.completed) > Number(site.participants || 0) &&
-                  <>
-                    <LuCircleAlert className="yard-warning-icon" aria-hidden="true" />
-                    <p className="yard-count-error">Completed cannot exceed enrollment at this yard.</p>
-                  </>}
-              </div>)}</div>
-            {!editing.sites.length && <p className="yard-hint">Choose a facility and yard above first.</p>}
-          </fieldset>
-          {error && <p className="program-error" role="alert">{error}</p>}
-          <div className="next-actions">
-            <button type="submit" className="continue-button">Done with program</button>
-            {programs.some(program => program.id === editing.id) &&
-              <button className="program-remove" type="button" onClick={cancelProgramEdit}>Cancel editing</button>}
-          </div>
-        </form></li></ol>}
-        <section id="program-next" className="question-step" aria-labelledby="program-next-heading" hidden={!!editing}>
-          <h3 id="program-next-heading" className="form-title">Program added. What’s next?</h3>
-          <ol className="added-programs" role="list" aria-label="Programs this quarter">
-            {programs.map(program => {
-              const { participants, participantsCompleted } = counts(program.sites);
-              return <li key={program.id}>
-                <div className="program-row">
-                  <div className="program-toggle" style={{ cursor: 'inherit' }}>
-                    <span className="added-name">{program.name}</span>
-                    <span className={`program-state${program.status && program.sites.length ? ' is-ready' : ''}`}>
-                      {!program.status ? 'Needs review' : program.sites.length ? <><LuCheck aria-hidden="true" />{`Ready · ${participants} enrolled · ${participantsCompleted} completed`}</> : 'Choose facilities & yards'}
-                    </span>
-                  </div>
-                  {!pending &&
-                    <button type="button" className={`continue-button program-review${program.status ? ' program-edit' : ''}`} aria-label={`${program.status ? 'Edit' : 'Review'} ${program.name}`} onClick={() => setEditing(program)}>{program.status ? 'Edit' : 'Review'}</button>}
-                  {!pending && <button type="button" className="continue-button program-delete" aria-label={`Remove ${program.name}`} onClick={() => {
-                    setPrograms(programs.filter(item => item.id !== program.id));
-                    if (programs.length === 1) setEditing(newProgram());
-                  }}>Remove</button>}
-                </div>
-              </li>;
-            })}
-          </ol>
-          <div className="next-actions">
-            {!pending && <button type="button" id="another-program" className="continue-button" onClick={() => setEditing(newProgram())}><LuPlus aria-hidden="true" /> Add another program</button>}
-            <button type="button" id="finish-form" className="continue-button" disabled={busy || !!editing || !programs.length || programs.some(program => !program.status || !program.sites.length)} onClick={submit}>
-              {busy ? <><span className="submit-spinner" aria-hidden="true" />Submitting…</> : pending ? 'Retry submission' : 'Finish and submit'}
-            </button>
-            <span className="sr-only" role="status">{busy ? 'Submitting your report' : ''}</span>
-          </div>
-        </section></div>
-      </section>}
-      {step === 'done' && <section id="submission-result" className="question-step" aria-labelledby="submission-heading">
+    </div>}
+    <div className="quarter-preview">
+      <div className="demo-form">
+      {done ? <section id="submission-result" aria-labelledby="submission-heading">
         <div className="success-check" aria-hidden="true"><LuCheck /></div>
         <h2 className="form-title" id="submission-heading">You’re all set!</h2>
         <p className="submission-context">{organization} · Q{period.quarter} {period.year}</p>
         <p id="submission-receipt" className="submit-status" role="status">{publicSubmission ? 'Received by TPW for review.' : 'Submitted to TPW.'} Reference {receipt}.</p>
-        {publicSubmission && <p>Your submission is awaiting TPW review and is not included in dashboard totals yet.</p>}
         <div id="submission-totals" className="success-totals">
           <SuccessMetric value={submittedPrograms.length} label={submittedPrograms.length === 1 ? 'Program' : 'Programs'} />
           <SuccessMetric value={totals.participants} label="Participant enrollments" />
@@ -502,16 +392,213 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
             })}
           </div>
         </details>
-      </section>}
-    </div></div>
+      </section> : <>
+        <nav className="report-rail" aria-label="Report sections">
+          <p className="report-rail-title" aria-hidden="true">Sections</p>
+          <a href="#reporting-period">Period</a>
+          <a href="#facilities">Facilities</a>
+          <a href="#programs">Programs</a>
+          <a href="#submit">Submit</a>
+        </nav>
+        {!pending && (prefilling || prefilledFrom || prefillFailed) && <div className={`report-notice${prefillFailed ? ' report-notice-error' : ''}`} role={prefillFailed ? 'alert' : 'status'}>
+          {prefillFailed ? <LuCircleAlert className="report-notice-icon" aria-hidden="true" /> : <LuInfo className="report-notice-icon" aria-hidden="true" />}
+          <div className="report-notice-body">
+          {prefilling && <span>Loading your last report…</span>}
+          {!prefilling && prefilledFrom && <>
+            <span>Filled in from your last report (Q{prefilledFrom.quarter} {prefilledFrom.year}).</span>
+            <a href={restartHref + '&blank=1'}>Start blank</a>
+          </>}
+          {!prefilling && prefillFailed && <>
+            <span>Could not load previous entries. Try again or start blank.</span>
+            <button type="button" onClick={retryPrefill}>Retry loading</button>
+            <a href={restartHref + '&blank=1'}>Start blank</a>
+          </>}
+          </div>
+        </div>}
+
+        <section id="reporting-period" className="report-section" aria-labelledby="reporting-period-heading">
+          <h2 id="reporting-period-heading" className="report-heading">{publicSubmission || account === 'tpw' ? 'Organization and reporting period' : 'Reporting period'}</h2>
+          {(publicSubmission || account === 'tpw') && <label className="form-field"><span className="field-label">Organization</span>
+            <input id="organization" autoComplete="organization" maxLength={120} aria-required="true"
+              placeholder="Organization name" value={organization} onChange={event => setOrganization(event.target.value)} /></label>}
+          {period ? <>
+
+            {quarterRange && <p className="quarter-range"><strong>Q{period.quarter} {period.year}</strong> runs {quarterRange.label}.</p>}
+            <fieldset className="quarter-options"><legend className="sr-only">Reporting quarter</legend>
+              {['Jan – Mar', 'Apr – Jun', 'Jul – Sep', 'Oct – Dec'].map((months, index) => <label key={months}>
+                <input type="radio" name="quarter" checked={period.quarter === index + 1} onChange={() => setPeriod({ ...period, quarter: index + 1 })} />
+                <span><strong>Q{index + 1}</strong><small>{months}</small></span>
+              </label>)}
+            </fieldset>
+            <div className="form-field"><label htmlFor="reporting-year">Year</label><input id="reporting-year" type="number" required min="2000" max="2200" value={period.year} onChange={event => setPeriod({ ...period, year: event.target.value })} /></div>
+          </> : <p className="form-hint">Loading the reporting period…</p>}
+        </section>
+
+        <section id="facilities" className="report-section" aria-labelledby="facilities-heading">
+          <h2 id="facilities-heading" className="report-heading">Facilities and yards</h2>
+
+          <div id="facility-rows" className="facility-rows">
+            {locations.map(location => <div className="facility-row" key={location.code}>
+              <div className="facility-row-header">
+                <strong>{location.name}</strong>
+                <button type="button" className="facility-remove" title={`Remove ${location.name} from this report`} aria-label={`Remove ${location.name} from this report`} onClick={() => removeLocation(location)}>Remove</button>
+              </div>
+              <fieldset className="yard-choices"><legend>Yards you operate in</legend>
+                {[...new Set(['A Yard', 'B Yard', 'C Yard', 'D Yard', 'E Yard', 'F Yard', 'North', 'South', 'Reception', 'Ad Seg', ...location.yards])].map(yard =>
+                  <label key={yard}><input type="checkbox" checked={location.yards.includes(yard)}
+                    onChange={event => toggleYard(location, yard, event.target.checked)} />{yard}</label>)}
+              </fieldset>
+              <form className="yard-add" onSubmit={event => {
+                event.preventDefault();
+                const yard = new FormData(event.currentTarget).get('yard').trim();
+                if (yard && !location.yards.includes(yard)) { userChanged.current = true; }
+                if (yard && !location.yards.includes(yard)) setLocations(list => list.map(item => item === location ? { ...item, yards: [...item.yards, yard] } : item));
+                event.currentTarget.reset();
+              }}><label htmlFor={`yard-${location.code}`}>Yard not listed?</label><div className="yard-add-row"><input id={`yard-${location.code}`} name="yard" required maxLength={100} /><button aria-label="Add yard">Add</button></div></form>
+            </div>)}
+          </div>
+          {!locations.length && <p className="form-hint">No facilities added yet.</p>}
+          <label className="form-field"><span className="field-label">Add a facility</span> <select value="" onChange={event => {
+            userChanged.current = true;
+            const code = event.target.value;
+            const facility = facilities.find(item => item.code === code);
+            if (facility) setLocations([...locations, { ...facility, yards: [] }]);
+          }}><option value="">Select a facility</option>{facilities.filter(item => !locations.some(location => location.code === item.code)).map(item =>
+            <option value={item.code} key={item.code}>{item.name}</option>)}</select></label>
+        </section>
+
+        <section id="programs" className="report-section" aria-labelledby="programs-heading">
+          <h2 id="programs-heading" className="report-heading">Programs</h2>
+          {!!programs.length && <ol className="added-programs" role="list" aria-label="Programs this quarter">
+            {programs.map(program => {
+              const { participants, participantsCompleted } = counts(program.sites);
+              return <li key={program.id}>
+                <div className="program-row">
+                  <button type="button" className="program-toggle" aria-expanded={editing?.id === program.id}
+                    onClick={() => { setProblems([]); setEditing(editing?.id === program.id ? null : program); }}>
+                    <span className="added-name">{program.name}</span>
+                    <span className={`program-state${isReady(program) ? ' is-ready' : ''}`}>
+                      {!program.status ? 'Needs a status' : program.sites.length ? <><LuCheck aria-hidden="true" />{`Ready · ${participants} enrolled · ${participantsCompleted} completed`}</> : 'Choose facilities & yards'}
+                    </span>
+                  </button>
+                  {!pending && <button type="button" className="program-delete" aria-label={`Remove ${program.name}`} onClick={() => {
+                    setPrograms(programs.filter(item => item.id !== program.id));
+                    if (editing?.id === program.id) setEditing(null);
+                  }}>Remove</button>}
+                </div>
+              </li>;
+            })}
+          </ol>}
+          {editing ? <form className="program-card" onSubmit={saveProgram} noValidate onChange={() => { setError(''); setProblems([]); }}>
+            <div className="organization-summary"><h3 className="form-title">{editing.name || 'New program'}</h3>
+              <button className="program-remove" type="button" onClick={cancelProgramEdit}>{programs.some(program => program.id === editing.id) ? 'Cancel editing' : 'Remove'}</button></div>
+            {problems.length > 0 && <div className="error-summary" id="program-problems" role="alert" tabIndex={-1}>
+              <h4><LuCircleAlert aria-hidden="true" /> Check {problems.length === 1 ? 'this answer' : `these ${problems.length} answers`}</h4>
+              <ol>{problems.map(problem => <li key={problem.id}>
+                <button type="button" onClick={() => document.getElementById(problem.id)?.focus()}>{problem.text}</button>
+              </li>)}</ol>
+            </div>}
+
+            <section className="editor-section" aria-labelledby="program-section-1">
+              <h3 className="editor-heading" id="program-section-1">The program</h3>
+              <label className="form-field"><span className="field-label">Program name</span>
+                <input id="program-name" maxLength={120} placeholder="Enter your program name" aria-required="true"
+                  value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })} /></label>
+              <label className="form-field"><span className="field-label">Schedule status</span>
+                <select id="program-status" aria-required="true" value={editing.status} onChange={event => setEditing({ ...editing, status: event.target.value })}>
+                  <option value="" disabled>Select a status</option>
+                  {['Planned', 'In Progress', 'Completed'].map(status => <option key={status}>{status}</option>)}</select></label>
+              <div className="date-block">
+                <div className="date-row">{[[ 'startDate', 'Start date', 'program-start'], ['endDate', 'End date', 'program-end']].map(([key, label, id]) =>
+                  <label className="form-field" key={key}><span className="field-label">{label}</span>
+                    <input id={id} type="date" min={key === 'endDate' ? editing.startDate : quarterRange?.start}
+                      max={key === 'startDate' ? (editing.endDate || quarterRange?.end) : undefined}
+                      aria-describedby="program-dates-help"
+                      value={editing[key]} onChange={event => setEditing({ ...editing, [key]: event.target.value })} /></label>)}</div>
+                <p className="form-hint" id="program-dates-help">
+                  {quarterRange ? <>Reported quarter: <strong>{quarterRange.label}</strong>. Dates outside it are fine if the program ran across quarters.</> : 'Dates are optional while a program is Planned.'}
+                </p>
+                {quarterRange && <button type="button" className="quarter-fill" onClick={() => setEditing({ ...editing, startDate: quarterRange.start, endDate: quarterRange.end })}>
+                  Use the quarter’s dates
+                </button>}
+              </div>
+            </section>
+
+            <section className="editor-section" id="program-facilities" tabIndex={-1} aria-labelledby="program-section-2">
+              <h3 className="editor-heading" id="program-section-2">Where it ran</h3>
+              <div className="inline-field">
+                <label className="field-label" htmlFor="program-hours">Course hours <span className="label-note">per participant</span></label>
+                <NumberStepper id="program-hours" label="Course hours per participant" value={editing.courseHours} onChange={courseHours => setEditing({ ...editing, courseHours })} fractional /></div>
+              <div className="program-assignments">{locations.map(location => {
+                const selectedCodes = editing.selectedFacilityCodes ?? [...new Set(editing.sites.map(site => site.facilityCode))];
+                const selected = selectedCodes.includes(location.code);
+                const siteFor = yard => ({ facilityCode: location.code, yard, participants: '', completed: '' });
+                return <div className="assignment-row" key={location.code}>
+                  <label><input type="checkbox" checked={selected} onChange={() => setEditing({
+                    ...editing,
+                    selectedFacilityCodes: selected ? selectedCodes.filter(code => code !== location.code) : [...selectedCodes, location.code],
+                    sites: selected ? editing.sites.filter(site => site.facilityCode !== location.code) : editing.sites
+                  })} />{location.name}</label>
+                  {selected && <fieldset className="program-yards"><legend className="sr-only">Yards, participants and completions</legend>
+                    <div className="yard-number-rows">{location.yards.map(yard => {
+                      const site = editing.sites.find(item => item.facilityCode === location.code && item.yard === yard);
+                      const over = !!site && String(site.participants).trim() !== '' && Number(site.completed) > Number(site.participants);
+                      return <div className={`yard-number-row${over ? ' yard-number-invalid' : ''}`} key={yard}>
+                        <label className="yard-number-pick"><input type="checkbox" checked={!!site}
+                          onChange={event => {
+                            if (!event.target.checked) forgetCarried(location.code, yard);
+                            setEditing({ ...editing, sites: event.target.checked ? [...editing.sites, siteFor(yard)] : editing.sites.filter(item => item !== site) });
+                          }} />{yard}</label>
+                        {!!site && [['participants', 'Participants enrolled', 'Enrolled'], ['completed', 'Completed', 'Completed']].map(([key, label, hint]) =>
+                          <NumberStepper key={key} id={'count-' + location.code + '-' + yard + '-' + key} label={label + ' at ' + yard}
+                            placeholder={hint} value={site[key]}
+                            onChange={value => setYardCount(location.code, yard, key, value)} />)}
+                        {over && <p className="yard-count-error">Completed cannot exceed enrollment at this yard.</p>}
+                      </div>;
+                    })}</div>
+                  </fieldset>}
+                </div>;
+              })}</div>
+              {!locations.length && <p className="section-empty">Add a facility in “Facilities and yards” above, then its yards will be listed here.</p>}
+            </section>
+
+
+            <div className="next-actions">
+              <button type="submit" className="continue-button" disabled={!editing.sites.length} aria-describedby="program-counts-empty">Done with program</button>
+              {programs.some(program => program.id === editing.id) &&
+                <button className="program-remove" type="button" onClick={cancelProgramEdit}>Cancel editing</button>}
+            </div>
+          </form> : !pending && <div className="next-actions">
+            <button type="button" id="another-program" className="continue-button secondary" onClick={() => { setProblems([]); setEditing(newProgram()); }}><LuPlus aria-hidden="true" /> Add another program</button>
+          </div>}
+        </section>
+
+        <section id="submit" className="report-section" aria-labelledby="submit-heading">
+          <h2 id="submit-heading" className="report-heading">Submit</h2>
+          <div className="submit-totals">
+            <span><strong>{programs.length}</strong> {programs.length === 1 ? 'program' : 'programs'}</span>
+            <span><strong>{counts(programs.flatMap(program => program.sites)).participants}</strong> enrolled</span>
+            <span><strong>{counts(programs.flatMap(program => program.sites)).participantsCompleted}</strong> completed</span>
+          </div>
+          {!!missing.length && <ul className="submit-requirements">{missing.map(item => <li key={item}>{item}</li>)}</ul>}
+          {error && <p className="program-error" role="alert">{error}</p>}
+          <div className="next-actions">
+            <button type="button" id="finish-form" className="continue-button" disabled={!canSubmit} onClick={submit}>
+              {submitting ? <><span className="submit-spinner" aria-hidden="true" />Submitting…</> : pending ? 'Retry submission' : 'Finish and submit'}
+            </button>
+            <span className="sr-only" role="status">{submitting ? 'Submitting your report' : ''}</span>
+          </div>
+        </section>
+      </>}
+      </div>
+    </div>
   </div></main>;
 }
 
-function NumberStepper({ value, onChange, fractional = false }) {
-  return <span className="stepper">
-    <button type="button" aria-label="Decrease" onClick={() => onChange(Math.max(0, Number(value) - 1))}><LuMinus aria-hidden="true" /></button>
-    <input type="number" min="0" max="10000000" step={fractional ? 'any' : '1'} placeholder="0" value={value}
-      onChange={event => onChange(event.target.value)} />
-    <button type="button" aria-label="Increase" onClick={() => onChange(Number(value) + 1)}><LuPlus aria-hidden="true" /></button>
-  </span>;
+// One plain number box instead of a −/+ spinner: typing is what people already do, the box is
+// large enough to hit, and its size does not change between courses and participant counts.
+function NumberStepper({ value, onChange, fractional = false, id, disabled = false, placeholder = '0', label }) {
+  return <input id={id} aria-label={label} className="count-input" type="number" inputMode={fractional ? 'decimal' : 'numeric'}
+    min="0" max="10000000" step={fractional ? 'any' : '1'} placeholder={placeholder} value={value} disabled={disabled}
+    onChange={event => onChange(event.target.value)} />;
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { LuArrowLeft, LuArrowRight, LuChevronRight, LuFileText, LuTable2 } from 'react-icons/lu';
 import { useEffect, useState } from 'react';
 import { recentQuarterStatus } from '../../../lib/reporting/submission-tracker.js';
+import { History } from './submission-history.jsx';
 import { useWorkspaceAccount } from './workspace.jsx';
 import PublicSubmissionReview from './public-submission-review.jsx';
 
@@ -11,6 +12,8 @@ const heading = period => `Q${period.quarter} ${period.year}`;
 const orgLink = org => `/team-dashboard/organizations/?org=${encodeURIComponent(org.id)}#tpw`;
 const defaults = { search: '', quarter: 'all', status: 'all', size: 10 };
 
+// Staff keep the quarterly tracker; members land straight on their own history instead of a
+// two-card chooser that only led here anyway.
 export default function Submissions() {
   const account = useWorkspaceAccount();
   const [reviewVersion, updateReview] = useState(0);
@@ -18,19 +21,7 @@ export default function Submissions() {
     <section className="dashboard-heading"><div className="shell"><h1>Submissions</h1></div></section>
     {account === 'tpw' ? <><link rel="stylesheet" href="/assets/public-submissions.css?v=1" />
       <PublicSubmissionReview onReview={() => updateReview(value => value + 1)} />
-      <SubmissionTracker key={reviewVersion} /></> : account ? <section className="submission-choices" aria-labelledby="submission-choice-heading">
-      <h2 id="submission-choice-heading">What would you like to do?</h2>
-      <p>Explore what you’ve submitted or turn it into a report.</p>
-      <div className="submission-choice-grid">
-        <Link className="submission-choice" href={`/team-dashboard/submission-data/#${account}`}>
-          <ChoiceIcon /><strong>View your data</strong><span>Browse your submissions and program details.</span>
-          <span className="choice-next" aria-hidden="true">Explore data <LuArrowRight size={14} /></span>
-        </Link>
-        <button type="button" className="submission-choice"><ChoiceIcon report /><strong>Generate a report</strong>
-          <span>Bring your program activity and impact together.</span><span className="choice-next" aria-hidden="true">Create report <LuArrowRight size={14} /></span>
-        </button>
-      </div>
-    </section> : <Link href="/sign-in/">Choose an account</Link>}
+      <SubmissionTracker key={reviewVersion} /></> : account ? <History key={account} account={account} inline /> : <Link href="/sign-in/">Choose an account</Link>}
   </div></main>;
 }
 

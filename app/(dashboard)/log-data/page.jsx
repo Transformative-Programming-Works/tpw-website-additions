@@ -16,10 +16,10 @@ export default async function Page({ searchParams, embedded = false }) {
   catch { access = { status: 503 }; }
   const publicSubmission = query.public === '1' || access.demo || access.status || !access.canSubmit;
   if (wantsPrefill && publicSubmission && query.public !== '1') {
-    return <><link rel="stylesheet" href="/assets/workspace-log-data.css" /><link rel="stylesheet" href="/assets/workspace-signin.css" />
+    return <><link rel="stylesheet" href="/assets/workspace-log-data.css?v=co-locate-1" /><link rel="stylesheet" href="/assets/workspace-signin.css" />
       <main className="tpw-workspace"><div className="tpw-workspace-content">
-        <h1 className="tpw-page-title">Use previous entries</h1>
-        <section className="log-data-access">
+        <h1 className="tpw-page-title" id="log-data-access-heading">Use previous entries</h1>
+        <section className="log-data-access" aria-labelledby="log-data-access-heading">
           {access.status === 401 ? <Login configured returnTo={returnTo} /> : <p>{access.demo || access.status === 503
             ? 'Sign-in is temporarily unavailable. You can still complete a blank form.'
             : access.status ? 'Your account does not have access to this organization.'
@@ -30,7 +30,7 @@ export default async function Page({ searchParams, embedded = false }) {
       </div></main></>;
   }
   const account = publicSubmission ? '' : access.orgId;
-  return <><link rel="stylesheet" href="/assets/workspace-log-data.css" /><link rel="stylesheet" href="/assets/public-submissions.css?v=1" />
+  return <><link rel="stylesheet" href="/assets/workspace-log-data.css?v=co-locate-1" /><link rel="stylesheet" href="/assets/public-submissions.css?v=1" />
     <Intake key={(publicSubmission ? 'public' : account) + String(query.blank)} facilities={facilities}
       organizationName={publicSubmission ? '' : access.orgName}
       account={account} publicSubmission={Boolean(publicSubmission)} loginHref={returnTo}
