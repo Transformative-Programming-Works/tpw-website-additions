@@ -83,6 +83,16 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
   const key = 'tpw.react.submission:' + (publicSubmission ? 'public' : account);
   const restartHref = publicSubmission ? '?public=1' : '?account=' + encodeURIComponent(account);
 
+  // Public embeds must not depend on third-party browser storage being permitted.
+  function persistAttempt(attempt) {
+    try { localStorage.setItem(key, JSON.stringify(attempt)); }
+    catch (error) { if (!publicSubmission) throw error; }
+  }
+  function clearAttempt() {
+    try { localStorage.removeItem(key); }
+    catch (error) { if (!publicSubmission) throw error; }
+  }
+
   useEffect(() => {
     const controller = new AbortController();
     setPeriod(currentReportingPeriod());
@@ -99,7 +109,7 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
         setLoaded(true);
         return;
       }
-    } catch { setError('Could not read the saved attempt.'); }
+    } catch { if (!publicSubmission) setError('Could not read the saved attempt.'); }
     if (!publicSubmission && !blank && account !== 'tpw') {
       setPrefilling(true);
       setPrefillFailed(false);
@@ -175,21 +185,21 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
       }
     };
     try {
-      localStorage.setItem(key, JSON.stringify(attempt));
+      persistAttempt(attempt);
       setPending(attempt);
       const response = await fetch(publicSubmission ? '/api/public-submissions/' : '/api/submissions/?org=' + encodeURIComponent(account), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...attempt, ...(publicSubmission ? { website } : {}) }),
       });
       const result = await response.json();
       if ([400, 413].includes(response.status)) {
-        localStorage.removeItem(key);
+        clearAttempt();
         setPending(null);
         throw new Error(result.error);
       }
       if (!response.ok || result.id !== attempt.id || (publicSubmission && !result.queued)) throw new Error(result.error || 'Could not confirm the submission. Retry to check the same attempt.');
       setReceipt(result.id);
       setDone(true);
-      localStorage.setItem(key, JSON.stringify({ ...attempt, receipt: result.id }));
+      persistAttempt({ ...attempt, receipt: result.id });
     } catch (error) { setError(error.message || 'Could not save the submission.'); }
     finally { setSubmitting(false); }
   }
@@ -340,7 +350,7 @@ function IntakeForm({ account, blank, organizationName, facilities = [], publicS
           <SuccessMetric value={totals.participantsCompleted} label="Participants completed" />
           <SuccessMetric value={submittedPrograms.reduce((sum, program) => sum + Number(program.courseHours) * counts(program.sites).participantsCompleted, 0)} label="Estimated completer-hours" />
         </div>
-        <button type="button" id="start-over" className="continue-button start-over" onClick={() => { localStorage.removeItem(key); location.replace(restartHref); }}>Start a new submission</button>
+        <button type="button" id="start-over" className="continue-button start-over" onClick={() => { clearAttempt(); location.replace(restartHref); }}>Start a new submission</button>
         {racDays > 1 && <section className="mock-impact" aria-labelledby="mock-impact-heading">
           <span className="mock-label">Estimate</span>
           <h3 id="mock-impact-heading">A glimpse of your impact</h3>

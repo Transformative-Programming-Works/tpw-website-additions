@@ -1,12 +1,28 @@
 # Embedding TPW reporting in Squarespace
 
+## Existing Vercel host
+
+The application is hosted at `https://tpw-dashboard-omega.vercel.app`.
+Deploy this branch to that existing Vercel project before using the new embed
+routes. The public form URL is
+`https://tpw-dashboard-omega.vercel.app/embed/log-data/?public=1`.
+`?public=1` keeps this form unsigned even when the visitor already has an app
+session. No custom domain or login is required for the blank form.
+
+`app.thetpw.org` is only a proposed subdomain; it is not configured or resolving.
+Do not use it in Squarespace unless the optional DNS setup below is completed.
+Vercel-hosted private dashboard embeds have the cross-site cookie limitations
+explained below; the public form does not need a session or third-party storage.
+When browser storage is blocked, the form can submit and display a receipt but
+cannot recover its attempt after a reload.
+
 ## Architecture reviewed
 
 The current application is **Next.js App Router on Vercel**, not the static/Apps
 Script prototype described in much of `technical-guide.md` and
 `go-live-checklist.md`. `app/(dashboard)/layout.jsx` supplies shared styles and
 `team-dashboard/workspace.jsx` supplies the standalone website header, member
-navigation and account drawer.
+navigation and member-portal links.
 
 - `/log-data/` resolves membership on the server and renders the existing React
   intake workflow. It uses `/api/dashboard/` for previous entries and
@@ -130,11 +146,13 @@ remain separate; Squarespace SSO is not part of this change.
 `db/migrations/004_public_submission_review.sql` through the existing
 `npm run db:migrate` workflow on an isolated database/branch first, then the
 intended deployment database. The local test fixture applies it automatically.
-No migration has been applied to a live database by this work.
+Run the migration against the database used by the Vercel deployment before
+publishing the routes; a successful page load alone does not verify saving.
 
-## Recommended deployment: TPW subdomain
+## Optional same-site deployment: TPW subdomain
 
-Use `https://app.thetpw.org` for the existing application, with Squarespace
+For reliable embedded dashboard login, optionally configure
+`https://app.thetpw.org` for the existing application, with Squarespace
 remaining at `https://www.thetpw.org` (and/or `https://thetpw.org`).
 
 These are different **origins**, but the same HTTPS **site**. The app's host-only
@@ -178,7 +196,7 @@ In a Squarespace Code Block that permits HTML, use, for example:
 ```html
 <iframe
   data-tpw-embed
-  src="https://app.thetpw.org/embed/log-data/"
+  src="https://tpw-dashboard-omega.vercel.app/embed/log-data/?public=1"
   title="TPW quarterly reporting form"
   style="display:block;width:100%;height:800px;border:0"
   loading="lazy"
@@ -186,7 +204,8 @@ In a Squarespace Code Block that permits HTML, use, for example:
 ></iframe>
 ```
 
-Change only the URL and accessible title to embed a dashboard independently:
+After completing the optional TPW subdomain setup, change the URL and
+accessible title to embed a dashboard independently:
 
 ```html
 <iframe
@@ -203,7 +222,7 @@ Optional: add the helper **once per page**, through Code Injection or a supporte
 Code Block. Availability depends on the Squarespace plan and editor permissions.
 
 ```html
-<script defer src="https://app.thetpw.org/embed.js"></script>
+<script defer src="https://tpw-dashboard-omega.vercel.app/embed.js"></script>
 ```
 
 Without script support, retain a useful fixed height; iframe scrolling remains
@@ -248,5 +267,5 @@ Before staff rollout, verify on the **published HTTPS Squarespace staging page**
   and URL organization selectors are changed.
 
 Local automated verification does not establish Safari/iOS compatibility or
-production DNS/Squarespace configuration. No DNS, Vercel settings, production
-database, real submissions or Squarespace content were changed.
+production Squarespace configuration. Embed routes do not configure DNS, Vercel
+settings or Squarespace content; apply the database migration separately.
