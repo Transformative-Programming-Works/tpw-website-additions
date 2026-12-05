@@ -10,7 +10,9 @@ navigation and account drawer.
 
 - `/log-data/` resolves membership on the server and renders the existing React
   intake workflow. It uses `/api/dashboard/` for previous entries and
-  `/api/submissions/` for validation, transactional saving and duplicate protection.
+  `/api/submissions/` for verified member reports. Without login it uses the same
+  intake component and validator, sending completed forms to `/api/public-submissions/`
+  for staff review. The blank form is public; history and prefill are not.
 - `/team-dashboard/[[...view]]/` selects the existing dashboard components.
   They read the reporting APIs; organization selectors in URLs are presentation
   state, not proof of membership.
@@ -18,11 +20,15 @@ navigation and account drawer.
   `lib/server/reporting-access.js` verifies the session, TPW staff access,
   organization membership and submission permission. API handlers enforce scope
   again, including submitted organization IDs.
-- Postgres reporting tables/read models remain unchanged. There is no new
-  database, schema, auth provider, reporting API or submission implementation.
-- Existing standalone demo behavior permits unauthenticated access when auth is
-  unconfigured. **Embeds do not use that fallback.** They show an unavailable
-  message if authentication cannot be configured/read.
+- Existing Postgres reporting tables/read models and Better Auth are retained.
+  Migration `004_public_submission_review.sql` adds a separate pending-submission
+  table. It is not joined by reporting views. Staff approval and authenticated
+  submissions share `lib/server/submission-store.js` for transactional saving
+  and duplicate-quarter protection; the reporting save logic is not duplicated.
+- Private reporting APIs now fail closed when auth is unconfigured, rather than
+  falling back to demo access. Dashboards show an unavailable message in that
+  case. Blank forms remain accessible, but saving still requires a configured
+  database and the existing pilot setting.
 - The reporting API still requires `DEMO_MODE=true` and marks documents synthetic.
   This work preserves that existing pilot restriction. Removing it and assessing
   production data readiness is separate work; do not insert real member data
@@ -37,8 +43,9 @@ navigation and account drawer.
 2. **Server-verified embedded account context.** Shared dashboards receive the
    membership selected on the server, not a user-editable hash. An optional
    `?account=...` chooses among authorized organizations; it never grants access.
-   Staff-only views and submission permission are checked before rendering, and
-   the unchanged APIs remain the final access boundary.
+   Staff-only views and permission for verified/prefilled reports are checked
+   before rendering. APIs enforce permissions again; public forms have no authority
+   over an existing organization's reports.
 3. **Framing policy.** All paths default to CSP `frame-ancestors 'self'`.
    Only `/embed/*` permits the configured exact parent origins. No permissive CORS,
    cross-domain cookie sharing, token-in-URL or relaxed Better Auth CSRF checks
@@ -46,7 +53,7 @@ navigation and account drawer.
    header at a proxy/CDN: that would prevent the intended embeds.
 4. **Shared login with a constrained return destination.** The existing login
    form works within a frame and from a new tab. Only recognized local embed
-   paths are accepted as return destinations. Cookies persist seven days and
+   paths and the standalone `/log-data/` path are accepted as return destinations. Cookies persist seven days and
    refresh after a day of activity. Active authorized embeds call Better Auth's
    session endpoint on focus and every minute, so renewal can set a cookie
    (server-component reads cannot). Membership is rechecked as well.
@@ -67,7 +74,7 @@ navigation and account drawer.
 
 | URL | Access |
 | --- | --- |
-| `/embed/log-data/` | Organization member with submission permission |
+| `/embed/log-data/` | Public blank form; optional login for previous-entry prefill |
 | `/embed/overview/` | Organization member or TPW staff |
 | `/embed/programs/` | Organization member or TPW staff |
 | `/embed/submissions/` | Organization member or TPW staff |
@@ -78,10 +85,52 @@ Omit `account` to use the signed-in user's default organization. For a user with
 multiple memberships, `?account=org-id` selects an authorized organization. No
 organization ID or staff hash is required in the Squarespace snippet.
 
-These are private application views, **not anonymous public impact dashboards**.
-A Squarespace page password/member restriction is not a substitute for app
+Dashboards and previous-entry prefill are private, **not anonymous public impact
+dashboards**. Blank forms are public. A Squarespace page password/member restriction is not a substitute for app
 authentication or organization permissions. Squarespace and Better Auth logins
 remain separate; Squarespace SSO is not part of this change.
+
+## Public forms and staff review
+
+- `/log-data/` and `/embed/log-data/` open a blank form without login when signed
+  out. The optional **Sign in to use previous entries** link opens
+  `?prefill=1`; only an authorized organization member can use previous reports.
+  Signed-in submitters retain the existing reporting workflow. `?public=1`
+  explicitly starts a public blank form even when signed in.
+- Public answers are validated and placed in `public_submission_reviews`.
+  A receipt confirms **received for review**, not inclusion in reporting.
+  Public POSTs never assign a verified organization ID, trust approval flags,
+  update an existing attempt, expose history or grant dashboard access.
+- TPW staff review the queue under **Submissions → Public submissions awaiting
+  review**, in either the embedded or standalone dashboard. Review includes
+  submitted programs, figures, dates, facilities and yards. Staff must verify
+  the claim, select the actual organization, and approve or reject it. If it
+  is not registered, use the existing Organizations workflow first.
+- Approval adds a reporting record and marks the review approved in one database
+  transaction. Rejection adds no reporting data. Both record the staff user and
+  review time. Retrying an approval/rejection is idempotent. An existing report
+  for that organization/quarter causes a conflict and leaves the claim pending:
+  staff cannot accidentally overwrite it by approving a public submission.
+- `POST /api/public-submissions/` accepts bounded JSON and exposes no read API.
+  Repeated receipt IDs do not overwrite or reveal stored answers/review state.
+  Organization IDs, approval metadata and program identities supplied by the
+  public caller are discarded. `GET/POST /api/public-submissions-review/`
+  require TPW staff; review mutations require the app's exact Origin.
+- Basic abuse safeguards include a honeypot, a 1 MiB payload cap, a database-backed
+  limit of 60 new public submissions/minute and a 1,000-pending-item cap. These are
+  shared across instances and do not store IP addresses. They are not a complete
+  anti-spam service: configure production edge/WAF controls and monitoring before
+  exposing the public write endpoint, and review the queue regularly. Agree on
+  review ownership and a retention policy: rejected answers currently remain in
+  staff-only storage for audit.
+- Public receipts/attempts use a separate browser storage key from authenticated
+  reports, so signing in cannot turn an unsigned attempt into a verified filing.
+
+**Migration required before deploying the updated form:** rehearse and apply
+`db/migrations/004_public_submission_review.sql` through the existing
+`npm run db:migrate` workflow on an isolated database/branch first, then the
+intended deployment database. The local test fixture applies it automatically.
+No migration has been applied to a live database by this work.
 
 ## Recommended deployment: TPW subdomain
 
@@ -180,8 +229,11 @@ new-tab fallback, own/other organization reads and writes, multi-membership,
 viewer/staff permissions, expired sessions, shared form submission/reload,
 downloads without an account hash, mobile/container widths, autoheight after
 login/navigation, a forged resize message, blocked unapproved ancestors,
-fail-closed missing auth, and standalone navigation. The pre-existing standalone
-smoke test is retained.
+fail-closed missing auth for private views, and standalone navigation. It also
+covers unsigned form submission without login, queue isolation, staff-only review,
+approve/reject, forged organization metadata, idempotent retries, concurrent
+approvals, duplicate-quarter conflicts, write limits, and authenticated prefill
+from a previous report. The standalone smoke test covers the public blank form.
 
 Before staff rollout, verify on the **published HTTPS Squarespace staging page**:
 

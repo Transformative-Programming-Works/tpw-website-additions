@@ -30,7 +30,7 @@ export default async function EmbedPage({ params, searchParams }) {
 
   let access;
   try {
-    // Unlike the legacy standalone demo, embeds never turn missing auth into access.
+    // Private views never turn missing auth into access; LogData owns public intake.
     access = getAuth() ? await reportingAccess(await headers(), requested) : { status: 503 };
   } catch {
     access = { status: 503 };
@@ -49,7 +49,6 @@ export default async function EmbedPage({ params, searchParams }) {
     content = <main className="tpw-embed-access">
       <h1>{access.status === 503 ? 'Reporting is temporarily unavailable' : 'Organization access required'}</h1>
       <p>{access.status === 503 ? 'Please try again later or contact membership@thetpw.org.'
-        : name === 'log-data' && !access.status ? 'Ask your organization admin to grant you permission to submit reports.'
         : 'Your account does not have access to this view. Contact your organization admin for help.'}</p>
       <a href={signInUrl} target="_blank" rel="noopener noreferrer">Open TPW sign-in</a>
     </main>;

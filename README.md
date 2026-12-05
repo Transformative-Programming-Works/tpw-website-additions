@@ -4,7 +4,7 @@ Member organizations use this app to report quarterly program activity by facili
 
 ## Run locally
 
-Install dependencies with `npm ci`, configure the environment variables documented in [.env.example](.env.example), and run `npm run dev`. Open [Sign in](http://localhost:3000/sign-in/) to get started.
+Install dependencies with `npm ci`, configure the environment variables documented in [.env.example](.env.example), and run `npm run dev`. Open the [public blank form](http://localhost:3000/log-data/) without login, or [sign in](http://localhost:3000/sign-in/) for dashboards and previous-entry prefill.
 
 ## Application
 
@@ -20,7 +20,7 @@ Run `npm run build` to check the production build and `npm run test:neon` to che
 
 ## Squarespace embeds
 
-Independent authenticated forms and dashboards are available at `/embed/log-data/`, `/embed/overview/`, `/embed/programs/`, `/embed/submissions/`, `/embed/submission-data/`, and `/embed/organizations/` (staff only). These reuse the standalone workflows and APIs, without the website header or member navigation.
+Independent forms and dashboards are available at `/embed/log-data/`, `/embed/overview/`, `/embed/programs/`, `/embed/submissions/`, `/embed/submission-data/`, and `/embed/organizations/` (staff only). These reuse the standalone workflows and APIs, without the website header or member navigation. Blank forms require no login; unsigned reports wait for TPW staff approval under Submissions. Dashboards and previous-entry prefill require login. Apply reporting migration `004_public_submission_review.sql` before deploying the updated form.
 
 See [Squarespace embedding](docs/squarespace-embedding.md) for the architecture review, TPW subdomain setup, iframe snippets, authentication/browser limits, and isolated integration tests (`npm run test:embed`). The existing member portal does not need to be replaced.
 

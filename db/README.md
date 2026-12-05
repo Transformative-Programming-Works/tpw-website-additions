@@ -19,6 +19,7 @@ The current form still accepts ONE set of program figures shared by its selected
 | `program_metric_groups` | Status, dates, hours and participant/completion counts |
 | `submission_program_locations` | Each report/program/yard linked to exactly one metric group |
 | `schema_migrations` | Applied migrations and checksums |
+| `public_submission_reviews` | Unsigned form reports awaiting staff review; never read by reporting views |
 
 ## Shared figures are facts, not copies
 
@@ -72,3 +73,15 @@ connection and configure the same Better Auth URL and secret. The existing
 reporting API also requires `DEMO_MODE=true` for the synthetic-data pilot.
 A fresh setup starts with zero organizations and submissions. Create
 organizations through the staff dashboard.
+
+## Public forms and approval
+
+Migration `004_public_submission_review.sql` adds the unsigned-submission queue.
+Run it through the same migration workflow, on an isolated database/branch first.
+Public reports do not create organizations or write reporting tables. TPW staff
+assign an existing organization on approval; the shared submission store inserts
+its reporting record and changes the review status atomically. Rejected reports
+never enter reporting. Existing organization/quarter reports are not overwritten.
+The staff user, review time and approved reporting record are retained for audit.
+See [Squarespace embedding](../docs/squarespace-embedding.md#public-forms-and-staff-review)
+for API boundaries, safeguards and deployment prerequisites.
