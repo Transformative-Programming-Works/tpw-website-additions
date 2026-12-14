@@ -16,6 +16,19 @@ explained below; the public form does not need a session or third-party storage.
 When browser storage is blocked, the form can submit and display a receipt but
 cannot recover its attempt after a reload.
 
+### Squarespace editor and preview
+
+The default framing allowlist also includes this site's exact Squarespace origin:
+`https://chicory-triceratops-2blp.squarespace.com`. The `/config/pages/...` path is
+not part of the origin. Other Squarespace sites are not allowed. Explicit
+`TPW_EMBED_PARENT_ORIGINS` overrides must include this origin as well to permit
+this preview; an empty override still disables all cross-origin framing.
+
+After a deployment, reload the editor. Squarespace's own Safe Preview may still
+require **Exit Safe Preview** or a logged-out preview before it renders code.
+Allowing the origin permits framing; it does not bypass dashboard authentication
+or solve browsers' third-party-cookie restrictions.
+
 ## Architecture reviewed
 
 The current application is **Next.js App Router on Vercel**, not the static/Apps
@@ -169,9 +182,9 @@ Deployment steps (not performed by this implementation):
    install the DNS records Vercel supplies. Confirm HTTPS before embedding.
 2. Set `BETTER_AUTH_URL=https://app.thetpw.org`, preserve the existing auth secret
    and database, and verify organizations/memberships are configured.
-3. Set `TPW_EMBED_PARENT_ORIGINS=https://www.thetpw.org,https://thetpw.org`.
+3. Set `TPW_EMBED_PARENT_ORIGINS=https://www.thetpw.org,https://thetpw.org,https://chicory-triceratops-2blp.squarespace.com`.
    It is an exact, comma-separated origin list, not URL paths or wildcards.
-   Omitted uses those two production origins; empty permits only same-origin.
+   Omitted uses these three origins; empty permits only same-origin.
    HTTP is allowed only for loopback testing. Invalid values fail the build.
    **Set the same value at build and runtime, and rebuild after changing it:**
    Next.js builds response headers while the embed page reads the runtime list.
