@@ -132,6 +132,16 @@
   background: #157a45;
 }
 
+.version-open-source {
+  background: #fff;
+  color: #214c30;
+  border: 1px solid #b8d2be;
+}
+
+.version-open-source:hover {
+  background: #edf6ef;
+}
+
 @media (max-width: 700px) {
   .version-meta > div {
     display: grid;

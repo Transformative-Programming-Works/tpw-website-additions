@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPublicVersions, getRegistry, shortCommit, versionHref } from '../../../lib/versions/registry.js';
+import { getPublicVersions, getRegistry, isVersionLive, shortCommit, versionHref } from '../../../lib/versions/registry.js';
 
 export const metadata = {
   title: 'Prototype versions — TPW',
@@ -9,7 +9,7 @@ export const metadata = {
 function statusLabel(version) {
   if (version.id === getRegistry().latest) return 'Current';
   if (version.delivery === 'archive') return 'Static archive';
-  if (!version.deployment?.url) return 'Deployment pending';
+  if (!version.deployment?.url) return 'Source only';
   return 'Published';
 }
 
@@ -53,7 +53,7 @@ function VersionCard({ version, repo, current = false }) {
       ? 'Served as an immutable static snapshot in this deployment.'
       : version.deployment?.url
         ? 'Pinned Vercel deployment.'
-        : 'Push its frozen version/ branch to auto-build a Vercel preview, then link the URL.';
+        : 'Source only. Preserved at its commit; not publicly deployed.';
 
   return <article className={'version-card' + (current ? ' version-card-current' : '')}>
     <div className="version-card-top">
@@ -68,6 +68,8 @@ function VersionCard({ version, repo, current = false }) {
       <div><dt>Commit</dt><dd><a href={`${repo}/commit/${version.sourceCommit}`}><code>{shortCommit(version.sourceCommit)}</code></a></dd></div>
       {version.deployment?.branch && <div><dt>Branch</dt><dd><code>{version.deployment.branch}</code></dd></div>}
     </dl>
-    <Link className="version-open" href={versionHref(version)}>{current ? 'Open latest' : 'Open this version'} <span aria-hidden="true">→</span></Link>
+    {isVersionLive(version)
+      ? <Link className="version-open" href={versionHref(version)}>{current ? 'Open latest' : 'Open this version'} <span aria-hidden="true">→</span></Link>
+      : <a className="version-open version-open-source" href={`${repo}/commit/${version.sourceCommit}`}>View source <span aria-hidden="true">↗</span></a>}
   </article>;
 }
