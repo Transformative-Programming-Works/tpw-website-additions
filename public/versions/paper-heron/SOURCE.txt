@@ -1,0 +1,14 @@
+Immutable UI snapshot of the initial hackathon version.
+
+Version: 2026.10.26-paper-heron
+Source commit: 054cb84811715c08937c60eaad6b58d8ca8bf22c
+Source tag: v0.1.0-hackathon
+
+The snapshot is served at /v/2026.10.26-paper-heron/ by next.config.mjs.
+Do not edit files in this directory; publish a new version instead.
+
+This archive intentionally excludes organization-level CSV/XLSX source data
+and the collective impact report. It keeps only the files needed by the demo
+form and dashboards: the sample organizations, the public member list, and
+the synthetic org-1/org-2 annual reports. Remote Google Sheet writes and the
+private Sheet embed are disabled; the form and dashboards use demo data only.

@@ -13,10 +13,20 @@ Install dependencies with `npm ci`, configure the environment variables document
 - `lib/report-generation/` holds source datasets and manual generators for static reports and CSV files.
 - `app/` contains the Next.js workspace and API routes.
 - `lib/server/` contains reporting access, validation, and database queries.
-- `public/` holds the directly served stylesheets, fonts, images, and report PDFs. Edit these files directly.
+- `versions/registry.json` lists the permanently shared prototype versions.
+- `public/` holds the directly served stylesheets, fonts, images, report PDFs, and the archived static hackathon version.
 - The app runs on Vercel and uses Postgres for reporting data and Better Auth for sign-in.
 
-Run `npm run build` to check the production build and `npm run test:neon` to check submission validation. The browser smoke test runs with `npm run test:browser` against a running app and uses mocked reporting requests.
+Run `npm run build` to check the production build. Run `npm run test:neon`, `npm run test:versions`, and `npm run test:browser` for validation. The browser smoke test runs against a running app and uses mocked reporting requests.
+
+## Prototype versions
+
+- Current app: `/latest/`
+- All public versions: `/versions/`
+- Older versions: `/v/<date-codename>/`, for example `/v/2026.11.17-patient-sparrow/`
+- Registry feed: `/versions.json`
+
+Each version has one combined date-codename ID and one permanent URL. See [Prototype versions](docs/versioning.md) for publishing, deployment, and historical recovery.
 
 ## Squarespace embeds
 

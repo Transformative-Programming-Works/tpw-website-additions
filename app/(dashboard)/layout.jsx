@@ -1,4 +1,5 @@
 import Workspace from './team-dashboard/workspace.jsx';
+import { getSwitcherVersions } from '../../lib/versions/registry.js';
 
 export default function DashboardLayout({ children }) {
   return <>
@@ -54,6 +55,6 @@ export default function DashboardLayout({ children }) {
         text-shadow: 0.35px 0 currentColor, -0.35px 0 currentColor;
       }
     `}</style>
-    <Workspace>{children}</Workspace>
+    <Workspace versions={getSwitcherVersions()}>{children}</Workspace>
   </>;
 }

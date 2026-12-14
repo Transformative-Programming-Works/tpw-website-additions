@@ -1,0 +1,144 @@
+.versions-kicker {
+  margin: 0 0 8px;
+  color: #5d8d67;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.versions-shell {
+  display: grid;
+  gap: 36px;
+  padding-top: 0;
+}
+
+.versions-current {
+  display: grid;
+}
+
+.versions-shell h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+}
+
+.versions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+.version-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 22px;
+  border: 1px solid #d9e3da;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.version-card-current {
+  border-color: #8ab894;
+  background: linear-gradient(135deg, #fff 0%, #f1f8f2 100%);
+  box-shadow: 0 8px 28px #214c3014;
+}
+
+.version-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #72776c;
+  font-size: 13px;
+}
+
+.version-status {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #edf6ef;
+  color: #214c30;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.version-card-current .version-status {
+  background: #214c30;
+  color: #fff;
+}
+
+.version-card h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  overflow-wrap: anywhere;
+}
+
+.version-summary {
+  margin: 0;
+  color: #3e3e3e;
+}
+
+.version-detail,
+.versions-note {
+  margin: 0;
+  color: #72776c;
+  font-size: 14px;
+}
+
+.version-meta {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: #3e3e3e;
+  font-size: 13px;
+}
+
+.version-meta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.version-meta dt {
+  color: #72776c;
+}
+
+.version-meta dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.version-meta a {
+  color: #157a45;
+}
+
+.version-open {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #214c30;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.version-open:hover {
+  background: #157a45;
+}
+
+@media (max-width: 700px) {
+  .version-meta > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .version-meta dd {
+    text-align: left;
+  }
+}

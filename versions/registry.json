@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "repo": "https://github.com/Avery2/tpw-hackathon",
+  "latest": "2026.12.14-quiet-otter",
+  "versions": [
+    {
+      "id": "2026.12.14-quiet-otter",
+      "date": "2026-12-14",
+      "codename": "quiet-otter",
+      "status": "current",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "f9824dd209eb1a425bce9ec228a580c19c0a69b1",
+      "sourceTag": "version/2026.12.14-quiet-otter",
+      "summary": "Full Next.js app with Better Auth, Neon reporting, and Squarespace embeds.",
+      "delivery": "current"
+    },
+    {
+      "id": "2026.11.18-brisk-otter",
+      "date": "2026-11-18",
+      "codename": "brisk-otter",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "a97f8f44a6a56f3a51a275f9a4a9da17dbf0c47c",
+      "sourceTag": "version/2026.11.18-brisk-otter",
+      "summary": "One-page Log data report.",
+      "delivery": "deployment",
+      "deployment": {
+        "project": "tpw-dashboard-omega",
+        "branch": "version/2026.11.18-brisk-otter",
+        "alias": "tpw-dashboard-omega-brisk-otter.vercel.app",
+        "url": null
+      }
+    },
+    {
+      "id": "2026.11.17-patient-sparrow",
+      "date": "2026-11-17",
+      "codename": "patient-sparrow",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "99bb6a0b097093a1d073783053736673896632a5",
+      "sourceTag": "version/2026.11.17-patient-sparrow",
+      "summary": "Step-by-step Log data wizard.",
+      "delivery": "deployment",
+      "deployment": {
+        "project": "tpw-dashboard-omega",
+        "branch": "version/2026.11.17-patient-sparrow",
+        "alias": "tpw-dashboard-omega-patient-sparrow.vercel.app",
+        "url": null
+      }
+    },
+    {
+      "id": "2026.10.26-paper-heron",
+      "date": "2026-10-26",
+      "codename": "paper-heron",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "054cb84811715c08937c60eaad6b58d8ca8bf22c",
+      "sourceTag": "version/2026.10.26-paper-heron",
+      "legacyTag": "v0.1.0-hackathon",
+      "summary": "Initial hackathon site with static form and Google Sheets dashboards.",
+      "delivery": "archive",
+      "archiveBase": "/versions/paper-heron"
+    }
+  ]
+}

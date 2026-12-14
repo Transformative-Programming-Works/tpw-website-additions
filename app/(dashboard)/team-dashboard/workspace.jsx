@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { EmbedAccountContext } from '../../../lib/embed-context.js';
+import VersionSwitcher from '../version-switcher.jsx';
 
 const validAccount = value => typeof value === 'string' && /^(tpw|org-[a-z0-9-]+)$/.test(value);
 const websiteLinks = [
@@ -32,13 +33,13 @@ export function useWorkspaceAccount() {
   return embeddedAccount ?? selected;
 }
 
-export default function Workspace({ children }) {
+export default function Workspace({ children, versions = [] }) {
   const pathname = usePathname();
   // Embed pages retain shared styles, not the standalone navigation or its effects.
-  return pathname.startsWith('/embed/') ? children : <StandaloneWorkspace>{children}</StandaloneWorkspace>;
+  return pathname.startsWith('/embed/') ? children : <StandaloneWorkspace versions={versions}>{children}</StandaloneWorkspace>;
 }
 
-function StandaloneWorkspace({ children }) {
+function StandaloneWorkspace({ children, versions }) {
   const pathname = usePathname();
   const router = useRouter();
   const fragmentAccount = useSyncExternalStore(subscribe, readAccount, () => '');
@@ -147,5 +148,6 @@ function StandaloneWorkspace({ children }) {
       `}</style>
     </div>}
     <div onClick={navigateDashboard}>{children}</div>
+    <VersionSwitcher versions={versions} />
   </>;
 }

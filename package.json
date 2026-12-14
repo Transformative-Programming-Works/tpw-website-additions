@@ -20,8 +20,14 @@
     "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env lib/scripts/neon-migrate.mjs",
     "db:import-demo": "node --env-file-if-exists=.env.local --env-file-if-exists=.env lib/scripts/neon-import-demo.mjs",
     "test:neon": "node --test lib/tests/neon/*.test.mjs",
+    "test:versions": "node --test lib/tests/versions/*.test.mjs",
     "test:browser": "node lib/tests/browser/next-workspace.mjs",
     "test:embed": "node lib/tests/browser/embeds.mjs",
+    "version:list": "node scripts/version.mjs list",
+    "version:check": "node scripts/version.mjs check",
+    "version:new": "node scripts/version.mjs new",
+    "version:link": "node scripts/version.mjs link",
+    "version:deploy": "node scripts/version.mjs deploy",
     "db:auth-setup": "node --env-file-if-exists=.env.local --env-file-if-exists=.env lib/scripts/auth-setup.mjs"
   },
   "engines": {
