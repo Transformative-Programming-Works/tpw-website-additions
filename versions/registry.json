@@ -27,7 +27,7 @@
       "summary": "One-page Log data report.",
       "delivery": "deployment",
       "deployment": {
-        "project": "tpw-dashboard-omega",
+        "project": "tpw-dashboard",
         "branch": "version/2026.11.18-brisk-otter",
         "alias": "tpw-dashboard-omega-brisk-otter.vercel.app",
         "url": null
@@ -45,7 +45,7 @@
       "summary": "Step-by-step Log data wizard.",
       "delivery": "deployment",
       "deployment": {
-        "project": "tpw-dashboard-omega",
+        "project": "tpw-dashboard",
         "branch": "version/2026.11.17-patient-sparrow",
         "alias": "tpw-dashboard-omega-patient-sparrow.vercel.app",
         "url": null

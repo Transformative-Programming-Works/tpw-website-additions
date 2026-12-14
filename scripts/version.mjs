@@ -186,8 +186,8 @@ function newVersion() {
   const delivery = makeLatest ? 'current' : String(option('delivery', 'deployment'));
   if (!makeLatest && !['deployment', 'archive'].includes(delivery)) fail('--delivery must be deployment or archive.');
   const summary = String(option('summary', 'Prototype version.'));
-  const project = String(option('project', 'tpw-dashboard-omega'));
-  const alias = String(option('alias', `tpw-dashboard-omega-${codename}.vercel.app`));
+  const project = String(option('project', 'tpw-dashboard'));
+  const alias = String(option('alias', `tpw-dashboard-${codename}.vercel.app`));
 
   const version = {
     id,
@@ -213,7 +213,7 @@ function newVersion() {
           existing.deployment ??= {
             project,
             branch: `version/${existing.id}`,
-            alias: `tpw-dashboard-omega-${existing.codename}.vercel.app`,
+            alias: `tpw-dashboard-${existing.codename}.vercel.app`,
             url: null
           };
         }
@@ -273,10 +273,10 @@ function deploy() {
   }
   if (!commitExists(version.sourceCommit)) fail(`Source commit ${version.sourceCommit} is missing.`);
 
-  const project = String(option('project', version.deployment?.project || 'tpw-dashboard-omega'));
+  const project = String(option('project', version.deployment?.project || 'tpw-dashboard'));
   const scope = option('scope') || process.env.VERCEL_SCOPE;
   const token = process.env.VERCEL_TOKEN;
-  const alias = String(option('alias', version.deployment?.alias || `tpw-dashboard-omega-${version.codename}.vercel.app`));
+  const alias = String(option('alias', version.deployment?.alias || `tpw-dashboard-${version.codename}.vercel.app`));
   const dryRun = flag('dry-run');
   const work = mkdtempSync(path.join(tmpdir(), 'tpw-version-'));
   const source = path.join(work, 'source');

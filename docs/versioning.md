@@ -34,7 +34,7 @@ Keep the `/latest/`, `/v/`, `/versions/`, and `/versions.json` routes in every f
   "sourceTag": "version/2026.11.17-patient-sparrow",
   "summary": "Step-by-step Log data wizard.",
   "delivery": "deployment",
-  "deployment": { "project": "tpw-dashboard-omega", "alias": "...", "url": null }
+  "deployment": { "project": "tpw-dashboard", "alias": "...", "url": null }
 }
 ```
 
