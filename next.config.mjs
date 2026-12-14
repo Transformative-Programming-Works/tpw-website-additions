@@ -1,10 +1,17 @@
 import { embedParentOrigins } from './lib/server/embed-config.js';
 
-const paperHeron = {
-  prefix: '/v/2026.10.26-paper-heron',
-  base: '/versions/paper-heron',
-  directories: ['team-form', 'team-dashboard', 'form-demo', 'intake', 'members', 'dashboard']
-};
+const staticArchives = [
+  {
+    prefix: '/v/2026.10.26-paper-heron',
+    base: '/versions/paper-heron',
+    directories: ['team-form', 'team-dashboard', 'form-demo', 'intake', 'members', 'dashboard']
+  },
+  {
+    prefix: '/v/2026.12.14-woven-wren',
+    base: '/versions/woven-wren',
+    directories: []
+  }
+];
 
 export default {
   trailingSlash: true,
@@ -20,18 +27,18 @@ export default {
     ];
   },
   async rewrites() {
-    // The first hackathon version is static HTML with no build step. Keep its
-    // canonical /v/ URL while serving the immutable snapshot from public/.
+    // Static prototype versions have no build step. Keep their canonical /v/
+    // URLs while serving immutable snapshots from public/.
     return {
-      beforeFiles: [
-        { source: paperHeron.prefix, destination: `${paperHeron.base}/index.html` },
-        { source: `${paperHeron.prefix}/`, destination: `${paperHeron.base}/index.html` },
-        ...paperHeron.directories.flatMap(directory => [
-          { source: `${paperHeron.prefix}/${directory}`, destination: `${paperHeron.base}/${directory}/index.html` },
-          { source: `${paperHeron.prefix}/${directory}/`, destination: `${paperHeron.base}/${directory}/index.html` },
+      beforeFiles: staticArchives.flatMap(archive => [
+        { source: archive.prefix, destination: `${archive.base}/index.html` },
+        { source: `${archive.prefix}/`, destination: `${archive.base}/index.html` },
+        ...archive.directories.flatMap(directory => [
+          { source: `${archive.prefix}/${directory}`, destination: `${archive.base}/${directory}/index.html` },
+          { source: `${archive.prefix}/${directory}/`, destination: `${archive.base}/${directory}/index.html` },
         ]),
-        { source: `${paperHeron.prefix}/:path*`, destination: `${paperHeron.base}/:path*` },
-      ],
+        { source: `${archive.prefix}/:path*`, destination: `${archive.base}/:path*` },
+      ]),
       afterFiles: [],
       fallback: [],
     };

@@ -16,6 +16,19 @@
       "delivery": "current"
     },
     {
+      "id": "2026.12.14-woven-wren",
+      "date": "2026-12-14",
+      "codename": "woven-wren",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "aebcde5d998d17c21ded6c015030ae16d861ab1f",
+      "sourceTag": "version/2026.12.14-woven-wren",
+      "summary": "Program reporting prototype with programs, offerings, schedules, occurrences, period totals, and review tabs.",
+      "delivery": "archive",
+      "archiveBase": "/versions/woven-wren"
+    },
+    {
       "id": "2026.11.18-brisk-otter",
       "date": "2026-11-18",
       "codename": "brisk-otter",
