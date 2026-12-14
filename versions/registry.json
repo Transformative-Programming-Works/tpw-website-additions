@@ -22,7 +22,7 @@
       "status": "published",
       "visibility": "public",
       "data": "synthetic",
-      "sourceCommit": "aebcde5d998d17c21ded6c015030ae16d861ab1f",
+      "sourceCommit": "ce02b9751cfcc233b084b88d158125e1b60b5fdd",
       "sourceTag": "version/2026.12.14-woven-wren",
       "summary": "Program reporting prototype with programs, offerings, schedules, occurrences, period totals, and review tabs.",
       "delivery": "archive",

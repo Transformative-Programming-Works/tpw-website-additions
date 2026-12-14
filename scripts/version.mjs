@@ -139,7 +139,7 @@ function validate(registry, { requireTags = false } = {}) {
 
     if (requireTags) {
       try {
-        const tagCommit = git('rev-parse', '--verify', `${version.sourceTag}^{commit}`);
+        const tagCommit = git('rev-parse', '--verify', `refs/tags/${version.sourceTag}^{commit}`);
         if (tagCommit !== version.sourceCommit) errors.push(`${version.id}: ${version.sourceTag} points to ${shortCommit(tagCommit)}, not ${shortCommit(version.sourceCommit)}.`);
       } catch {
         errors.push(`${version.id}: tag ${version.sourceTag} does not exist.`);
