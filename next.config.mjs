@@ -10,6 +10,11 @@ const staticArchives = [
     prefix: '/v/2026.12.14-woven-wren',
     base: '/versions/woven-wren',
     directories: []
+  },
+  {
+    prefix: '/v/2026.12.14-calm-crane',
+    base: '/versions/calm-crane',
+    directories: []
   }
 ];
 

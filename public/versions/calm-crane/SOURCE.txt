@@ -1,0 +1,8 @@
+Static frontend-only prototype of the program reporting UI, neutral palette iteration.
+
+Version: 2026.12.14-calm-crane
+Source: design prototype iteration from 2026.12.14-woven-wren.
+Data: synthetic only, stored in the browser's localStorage.
+Login: none. Database: none. Network writes: none.
+
+Served at /v/2026.12.14-calm-crane/ by next.config.mjs.

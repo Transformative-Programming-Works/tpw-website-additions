@@ -29,6 +29,19 @@
       "archiveBase": "/versions/woven-wren"
     },
     {
+      "id": "2026.12.14-calm-crane",
+      "date": "2026-12-14",
+      "codename": "calm-crane",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "2f9a4ecf6159eca54757fa9b5a068382efa80f52",
+      "sourceTag": "version/2026.12.14-calm-crane",
+      "summary": "Program reporting prototype with a neutral, minimal palette.",
+      "delivery": "archive",
+      "archiveBase": "/versions/calm-crane"
+    },
+    {
       "id": "2026.11.18-brisk-otter",
       "date": "2026-11-18",
       "codename": "brisk-otter",
