@@ -48,7 +48,7 @@
       "status": "published",
       "visibility": "public",
       "data": "synthetic",
-      "sourceCommit": "8d67907684bfe1847b26f13be64bda59c24e315c",
+      "sourceCommit": "e213c307f8ca80c458498fc2bd65b8136782fc36",
       "sourceTag": "version/2026.12.15-nimble-newt",
       "summary": "MVP program reporting prototype with quarterly offerings, dated activity, coverage review, and CSV export.",
       "delivery": "archive",
