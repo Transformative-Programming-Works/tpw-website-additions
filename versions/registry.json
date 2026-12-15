@@ -42,6 +42,19 @@
       "archiveBase": "/versions/calm-crane"
     },
     {
+      "id": "2026.12.15-nimble-newt",
+      "date": "2026-12-15",
+      "codename": "nimble-newt",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "8d67907684bfe1847b26f13be64bda59c24e315c",
+      "sourceTag": "version/2026.12.15-nimble-newt",
+      "summary": "MVP program reporting prototype with quarterly offerings, dated activity, coverage review, and CSV export.",
+      "delivery": "archive",
+      "archiveBase": "/versions/nimble-newt"
+    },
+    {
       "id": "2026.11.18-brisk-otter",
       "date": "2026-11-18",
       "codename": "brisk-otter",

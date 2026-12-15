@@ -15,6 +15,11 @@ const staticArchives = [
     prefix: '/v/2026.12.14-calm-crane',
     base: '/versions/calm-crane',
     directories: []
+  },
+  {
+    prefix: '/v/2026.12.15-nimble-newt',
+    base: '/versions/nimble-newt',
+    directories: []
   }
 ];
 
