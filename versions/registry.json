@@ -35,7 +35,7 @@
       "status": "published",
       "visibility": "public",
       "data": "synthetic",
-      "sourceCommit": "2f9a4ecf6159eca54757fa9b5a068382efa80f52",
+      "sourceCommit": "076dd28394d6b2cf65cee7674f0441b157586743",
       "sourceTag": "version/2026.12.14-calm-crane",
       "summary": "Program reporting prototype with a neutral, minimal palette.",
       "delivery": "archive",
