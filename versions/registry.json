@@ -61,7 +61,7 @@
       "status": "published",
       "visibility": "public",
       "data": "synthetic",
-      "sourceCommit": "dd446280285306142744b84b79c65a2fb3c1e20b",
+      "sourceCommit": "4fecb11aada763d4d0d4870fedcf45674d56b139",
       "sourceTag": "version/2026.12.17-steady-quail",
       "summary": "Accessibility and hierarchy pass on the MVP: calmer type, stronger controls, visible offering status, collapsible records, quarter totals, and data warnings.",
       "delivery": "archive",
