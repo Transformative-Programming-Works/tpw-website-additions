@@ -1,0 +1,8 @@
+Static frontend-only prototype of the program reporting MVP, accessibility and hierarchy pass.
+
+Version: 2026.12.17-steady-quail
+Source: program reporting MVP iteration from 2026.12.15-nimble-newt.
+Data: synthetic only, held in page memory and lost on reload.
+Login: none. Database: none. Network writes: none.
+
+Served at /v/2026.12.17-steady-quail/ by next.config.mjs.

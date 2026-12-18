@@ -55,6 +55,19 @@
       "archiveBase": "/versions/nimble-newt"
     },
     {
+      "id": "2026.12.17-steady-quail",
+      "date": "2026-12-17",
+      "codename": "steady-quail",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "dd446280285306142744b84b79c65a2fb3c1e20b",
+      "sourceTag": "version/2026.12.17-steady-quail",
+      "summary": "Accessibility and hierarchy pass on the MVP: calmer type, stronger controls, visible offering status, collapsible records, quarter totals, and data warnings.",
+      "delivery": "archive",
+      "archiveBase": "/versions/steady-quail"
+    },
+    {
       "id": "2026.11.18-brisk-otter",
       "date": "2026-11-18",
       "codename": "brisk-otter",
