@@ -25,6 +25,11 @@ const staticArchives = [
     prefix: '/v/2026.12.17-steady-quail',
     base: '/versions/steady-quail',
     directories: []
+  },
+  {
+    prefix: '/v/2026.12.24-timely-tern',
+    base: '/versions/timely-tern',
+    directories: []
   }
 ];
 

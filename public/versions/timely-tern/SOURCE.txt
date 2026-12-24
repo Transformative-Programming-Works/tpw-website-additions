@@ -1,0 +1,8 @@
+Static frontend-only schedule prototype.
+
+Version: 2026.12.24-timely-tern
+Source: TPW reporting MVP accessibility pass plus a schedule visualization inspired by the Tangible time prototype.
+Data: synthetic only, held in page memory and lost on reload.
+Login: none. Database: none. Network writes: none.
+
+Served at /v/2026.12.24-timely-tern/ by next.config.mjs.

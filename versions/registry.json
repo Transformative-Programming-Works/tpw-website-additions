@@ -68,6 +68,19 @@
       "archiveBase": "/versions/steady-quail"
     },
     {
+      "id": "2026.12.24-timely-tern",
+      "date": "2026-12-24",
+      "codename": "timely-tern",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "e492fa730189f46699d559e6b8e52f4a1709eada",
+      "sourceTag": "version/2026.12.24-timely-tern",
+      "summary": "Schedule prototype with quarter calendars, weekday patterns, delivered/estimated/planned/cancelled occurrences, and an all-offerings weekly matrix.",
+      "delivery": "archive",
+      "archiveBase": "/versions/timely-tern"
+    },
+    {
       "id": "2026.11.18-brisk-otter",
       "date": "2026-11-18",
       "codename": "brisk-otter",
