@@ -61,7 +61,7 @@
       "status": "published",
       "visibility": "public",
       "data": "synthetic",
-      "sourceCommit": "8cd57beba5800276f36e1b5b9bc2078d4d2b8bb5",
+      "sourceCommit": "89a3b80a97fae5e728961dc4e51aa61aa43a763d",
       "sourceTag": "version/2026.12.28-edge-egret",
       "summary": "Schedule edge-case matrix showing delivered, estimated, planned, cancelled, moved, paused, aggregate, location, cohort, and period-boundary behavior.",
       "delivery": "archive",
