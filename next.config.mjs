@@ -30,6 +30,11 @@ const staticArchives = [
     prefix: '/v/2026.12.24-timely-tern',
     base: '/versions/timely-tern',
     directories: []
+  },
+  {
+    prefix: '/v/2026.12.28-edge-egret',
+    base: '/versions/edge-egret',
+    directories: []
   }
 ];
 

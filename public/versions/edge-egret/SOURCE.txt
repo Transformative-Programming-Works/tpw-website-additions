@@ -1,0 +1,7 @@
+Static frontend-only schedule edge-case matrix.
+
+Version: 2026.12.28-edge-egret
+Source: TPW reporting schedule prototype and the Tangible time-prototype day-strip pattern.
+Data: synthetic examples only. No login, database, or network writes.
+
+Served at /v/2026.12.28-edge-egret/ by next.config.mjs.

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TPW · Schedule edge cases</title>
+<style>
+:root{
+  --bg:#f4f4f1;--paper:#fff;--ink:#252524;--muted:#62615e;--line:#d7d6d2;--soft:#eeeeea;
+  --delivered:#4a4a47;--estimated:#9a9893;--planned:#9a7b43;--cancelled:#9a5a4a;--moved:#5f7180;
+  font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+header{background:var(--paper);border-bottom:1px solid var(--line);padding:26px max(18px,calc((100vw - 1500px)/2))}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.1;letter-spacing:-.03em;font-weight:700}
+h2{font-size:17px;letter-spacing:-.02em;margin-bottom:7px}
+h3{font-size:14px;margin-bottom:4px}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.intro{max-width:78ch;color:var(--muted);margin-top:7px;font-size:14px}
+.shell{max-width:1500px;margin:auto;padding:22px max(18px,calc((100vw - 1500px)/2)) 80px}
+.controls{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;gap:3px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:7px 10px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:#3f3e3c;border-color:#3f3e3c;color:#fff}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);align-items:center;max-width:720px}
+.legend span{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.legend i{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid #c9c8c4;background:#fff}
+.legend .delivered{background:#e6e6e2;border-left:3px solid var(--delivered)}
+.legend .estimated{background:#f1f0ec;border:1px dashed var(--estimated)}
+.legend .planned{background:#f5f1e7;border-left:3px solid var(--planned)}
+.legend .cancelled{background:repeating-linear-gradient(135deg,#f1e9e5,#f1e9e5 3px,#faf6f3 3px,#faf6f3 6px);border-left:3px solid var(--cancelled)}
+.legend .missing{background:#fff;border:1px dotted var(--cancelled)}
+.legend .moved{background:#e9eef1;border-left:3px solid var(--moved)}
+.legend .outside{background:#f7f7f5;border:1px dashed #bbb9b4}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 1px 2px #25252408;max-height:74vh}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1240px;font-size:12px}
+th,td{border-bottom:1px solid #e7e6e3;padding:7px 7px;vertical-align:middle;text-align:left}
+thead th{position:sticky;top:0;z-index:3;background:#f3f3f0;color:#5b5a57;font-weight:600;font-size:11px;white-space:nowrap}
+thead tr:nth-child(2) th{top:29px;z-index:3;background:#f7f7f4;font-weight:500;text-align:center;padding:4px 2px;font-size:10px}
+thead tr:nth-child(1) th.scenario,thead tr:nth-child(2) th.scenario{left:0;z-index:4;background:#f3f3f0;min-width:210px}
+thead tr:nth-child(1) th.behavior,thead tr:nth-child(2) th.behavior{min-width:250px;background:#f3f3f0}
+thead tr:nth-child(1) th.scenario{min-width:210px}
+thead tr:nth-child(2) th.scenario{min-width:210px}
+.scenario{position:sticky;left:0;z-index:2;background:#fff;min-width:210px;max-width:230px;white-space:normal}
+tbody tr:hover .scenario{background:#fafaf7}
+tbody tr:hover td{background:#fafaf7}
+.caseid{display:inline-block;font-size:10px;color:#777570;border:1px solid #d7d6d2;border-radius:99px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.name{display:block;font-weight:600;line-height:1.3}
+.note{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.35}
+.behavior{white-space:normal;min-width:220px;max-width:250px;color:#4f4e4b;font-size:12px;line-height:1.4}
+.d{width:40px;min-width:40px;text-align:center;padding:3px 2px;font-variant-numeric:tabular-nums}
+.day{height:44px;border-radius:4px;padding:3px 2px;line-height:1.1;font-size:10px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent}
+.day b{font-size:12px;line-height:1}
+.day small{font-size:9px;font-weight:400;line-height:1.15;max-width:38px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delivered{background:#e6e6e2;border-left:3px solid var(--delivered);color:#252524}
+.estimated{background:#f1f0ec;border:1px dashed var(--estimated);border-left:3px solid var(--estimated);color:#4d4c49}
+.planned{background:#f5f1e7;border-left:3px solid var(--planned);color:#6f5628}
+.cancelled{background:repeating-linear-gradient(135deg,#f1e9e5,#f1e9e5 4px,#faf6f3 4px,#faf6f3 8px);border-left:3px solid var(--cancelled);color:#7d4437}
+.missing{background:#fff;border:1px dotted var(--cancelled);color:#7d4437}
+.moved{background:#e9eef1;border-left:3px solid var(--moved);color:#3f5360}
+.outside{background:#f7f7f5;border:1px dashed #c4c2bd;color:#aaa8a3}
+.blank{background:#fbfbf9;border:1px solid #efeeeb;color:#c7c5c0}
+.band{background:#eeeeea;color:#4f4e4b;font-weight:600;text-align:center;border-left:3px solid #777570}
+.weekstart{border-left:2px solid #d9d8d4}
+.sunday{background:#fbfbf9}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:26px}
+.rule{border:1px solid var(--line);border-radius:9px;background:#fff;padding:13px 14px}
+.rule b{display:block;font-size:13px;margin-bottom:4px}
+.rule p{color:var(--muted);font-size:12px;line-height:1.45}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.footer a{color:#3f5d45;text-underline-offset:3px}
+@media(max-width:700px){body{font-size:12px}.shell,header{padding-left:12px;padding-right:12px}.scroll{max-height:none}.caseid{display:none}.scenario{min-width:170px;max-width:180px}.behavior{min-width:210px;max-width:220px}.d{width:28px;min-width:28px}.day{height:40px}.day small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">TPW reporting · schedule prototype</p>
+  <h1>What a date can mean</h1>
+  <p class="intro">Rows are independent program-reporting situations, not one program. Each day cell shows the occurrence state; the right-hand column says how that state should behave in the report. The view is a three-week window (Mon Jan 5 – Sun Jan 25, 2026) so recurrence and disruption are visible.</p>
+</header>
+<main class="shell">
+  <div class="controls">
+    <div class="seg" id="filters" aria-label="Filter cases">
+      <button data-filter="all" aria-pressed="true">All cases</button>
+      <button data-filter="core" aria-pressed="false">One-off &amp; recurring</button>
+      <button data-filter="disruptions" aria-pressed="false">Disruptions</button>
+      <button data-filter="data" aria-pressed="false">Partial &amp; estimated</button>
+      <button data-filter="locations" aria-pressed="false">Locations &amp; cohorts</button>
+      <button data-filter="period" aria-pressed="false">Periods &amp; totals</button>
+    </div>
+    <div class="legend" aria-label="Occurrence states">
+      <span><i class="delivered"></i>Delivered</span>
+      <span><i class="estimated"></i>Estimated</span>
+      <span><i class="planned"></i>Planned</span>
+      <span><i class="cancelled"></i>Cancelled</span>
+      <span><i class="missing"></i>Missing value</span>
+      <span><i class="moved"></i>Moved / make-up</span>
+      <span><i class="outside"></i>Outside window / paused</span>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <table aria-label="TPW program schedule edge cases">
+      <thead id="head"></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section class="rules" aria-label="Rules this implies">
+    <div class="rule"><b>A date is an occurrence, not a schedule.</b><p>Do not infer that a program repeats just because two dates share a weekday. Repeats exist only where dates were entered or generated.</p></div>
+    <div class="rule"><b>Cancelled and planned dates stay visible.</b><p>They explain gaps and disruptions, but they do not add to delivered programming hours, participant-hours, or completion totals.</p></div>
+    <div class="rule"><b>Reschedules are two events, not one.</b><p>Keep the cancelled original and link the make-up date. Count the make-up once, in the period it actually happened.</p></div>
+    <div class="rule"><b>Aggregate totals never become dated records.</b><p>If an offering reports only period totals, keep it as a band across the period. Do not spread totals across days or infer attendance.</p></div>
+    <div class="rule"><b>Zero is not missing.</b><p>A reported zero attendance is a fact. A blank hours or attendance value is unknown. The report must keep these distinct.</p></div>
+    <div class="rule"><b>Attendances and unique participants are different.</b><p>Attendance sums across dates. A unique-participant count is offering-level and is not deduplicated from attendances or across offerings.</p></div>
+    <div class="rule"><b>An integrated yard group is one occurrence.</b><p>When several yards share a cohort and schedule, show one occurrence with shared counts. Per-yard counts are a different reporting mode.</p></div>
+    <div class="rule"><b>Cohorts need a label.</b><p>Two offerings of the same program at the same yard are only distinguishable by a cohort or group name. Without it, the report can double count.</p></div>
+    <div class="rule"><b>The reporting period is a filter, not a date.</b><p>An occurrence outside the selected period stays outside. It is not moved, deleted, or counted in the period.</p></div>
+    <div class="rule"><b>Hours can vary by date.</b><p>A weekly pattern is a starting point, not a promise. Reduced hours, half days, and early finishes are real values on the date.</p></div>
+  </section>
+
+  <div class="footer">
+    <span>Synthetic examples only · no login or database</span>
+    <a href="/versions/">2026.12.28-edge-egret · All versions</a>
+  </div>
+</main>
+<script>
+const WEEKDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const days=Array.from({length:21},(_,i)=>{
+  const d=new Date(Date.UTC(2026,0,5+i,12));
+  return {date:d, n:d.getUTCDate(), dow:d.getUTCDay(), label:WEEKDAYS[d.getUTCDay()]};
+});
+const MARK={delivered:'✓',estimated:'≈',planned:'·',cancelled:'×',missing:'?',moved:'↔',outside:'–',blank:''};
+const rows=[
+  {id:'01',group:'core',name:'One-off workshop',note:'One date, one cohort',behavior:'Create one offering with one dated occurrence. Participants, attendance, and participant-hours count once.',cells:{2:['delivered','2h 16']}},
+  {id:'02',group:'core',name:'One-off, still planned',note:'Future date, no counts yet',behavior:'Keep the planned date visible. It is not in delivered totals until it happens or is edited.',cells:{16:['planned','future']}},
+  {id:'03',group:'core',name:'Weekly Mon & Wed',note:'Three weeks of a recurring cohort',behavior:'Each date is its own occurrence. Sum participant-hours across dates; do not multiply a “typical session” by weeks.',cells:{0:['delivered','2h 12'],2:['delivered','2h 12'],7:['delivered','2h 12'],9:['delivered','2h 12'],14:['delivered','2h 12'],16:['delivered','2h 12']}},
+  {id:'04',group:'core',name:'Every other week',note:'Jan 5 and Jan 19 only',behavior:'The gap is information. Do not infer a missing Jan 12 occurrence or fill it with a typical value.',cells:{0:['delivered','3h 10'],14:['delivered','3h 10']}},
+  {id:'05',group:'core',name:'Irregular manual dates',note:'Dates do not share a weekday',behavior:'Manual dates are valid. There is no rule to infer, and no “missing” dates between them.',cells:{1:['delivered','4h 8'],4:['delivered','4h 8'],15:['delivered','4h 8']}},
+  {id:'06',group:'core',name:'Recurring, future dates planned',note:'Some delivered, some planned',behavior:'Show planned future dates separately. They explain the schedule but stay out of delivered totals.',cells:{0:['delivered','2h 10'],2:['delivered','2h 10'],7:['delivered','2h 10'],9:['delivered','2h 10'],14:['planned','future'],16:['planned','future']}},
+
+  {id:'07',group:'disruptions',name:'One cancelled date',note:'Lockdown · rest delivered',behavior:'Keep the cancelled date visible and excluded from totals. Do not assume a make-up or carry the date forward.',cells:{0:['delivered','2h 12'],2:['delivered','2h 12'],7:['cancelled','lock'],9:['delivered','2h 12'],14:['delivered','2h 12'],16:['delivered','2h 12']}},
+  {id:'08',group:'disruptions',name:'Cancelled and rescheduled',note:'Original Jan 12, make-up Jan 15',behavior:'Keep both records. Link the make-up to the cancelled original, and count the make-up once in the period it actually happened.',cells:{7:['cancelled','orig'],10:['moved','makeup'],14:['delivered','2h 12']}},
+  {id:'09',group:'disruptions',name:'Facility lockdown range',note:'Three dates cancelled',behavior:'Cancelled dates remain visible as a range. The rest of the schedule is unchanged unless explicitly edited.',cells:{0:['delivered','2h 12'],2:['delivered','2h 12'],7:['cancelled','lock'],8:['cancelled','lock'],9:['cancelled','lock'],14:['delivered','2h 12'],16:['delivered','2h 12']}},
+  {id:'10',group:'disruptions',name:'Holiday closure',note:'One planned date cancelled',behavior:'Treat the closure as a cancelled occurrence, not a missing date. No automatic make-up.',cells:{0:['delivered','2h 10'],2:['delivered','2h 10'],7:['delivered','2h 10'],9:['delivered','2h 10'],14:['cancelled','holiday'],16:['delivered','2h 10']}},
+  {id:'11',group:'disruptions',name:'Program paused',note:'No activity for two weeks',behavior:'Paused is a status and a visible gap. Do not invent dates or carry the last attendance forward.',cells:{0:['delivered','2h 12'],2:['delivered','2h 12'],7:['outside','pause'],9:['outside','pause'],14:['delivered','2h 12'],16:['delivered','2h 12']}},
+  {id:'12',group:'disruptions',name:'Cancelled entirely',note:'No delivery after cancellation',behavior:'Keep the offering and its cancelled history. Exclude it from delivered totals; do not show a zero as if the program ran.',cells:{0:['planned','plan'],2:['planned','plan'],7:['cancelled','cancel'],9:['cancelled','cancel'],14:['cancelled','cancel'],16:['cancelled','cancel']}},
+
+  {id:'13',group:'data',name:'Reduced session hours',note:'Same date, shorter delivery',behavior:'Store the hours actually delivered on that date. A typical session is a default for entry, not a fact.',cells:{0:['delivered','2h 16'],2:['delivered','1h 16'],7:['delivered','2h 16']}},
+  {id:'14',group:'data',name:'Reported zero attendance',note:'A real zero, not unknown',behavior:'Zero is a reported value. It produces zero participant-hours and must not be replaced by “missing” or a typical attendance.',cells:{0:['delivered','2h 0'],2:['delivered','2h 12'],7:['delivered','2h 10']}},
+  {id:'15',group:'data',name:'Hours missing',note:'Attendance known, hours blank',behavior:'Keep a known subtotal and mark the gap. Do not assume the typical hours or silently drop the date.',cells:{0:['delivered','2h 12'],2:['missing','? h'],7:['delivered','2h 12']}},
+  {id:'16',group:'data',name:'Estimated / reconstructed',note:'Approximate hours, marked',behavior:'Carry the estimated source through the date, offering, and totals. Estimates need a different visual treatment from reported delivery.',cells:{0:['estimated','≈2h 10'],2:['estimated','≈2h 12'],7:['estimated','≈2h 11']}},
+  {id:'17',group:'data',name:'Attendances vs unique people',note:'Repeated people across dates',behavior:'Attendance sums: 12 + 12 + 12 = 36. Unique participants are an offering-level count (say 18) and are not deduplicated from attendance or other offerings.',cells:{0:['delivered','12 att'],2:['delivered','12 att'],7:['delivered','12 att'],9:['delivered','12 att']}},
+  {id:'18',group:'data',name:'Program completed early',note:'Ended before planned end',behavior:'Keep the last delivered date and mark completions. Cancel or remove later planned dates; do not leave them as delivered.',cells:{0:['delivered','2h 18'],2:['delivered','2h 18'],7:['delivered','2h 18'],9:['delivered','2h 18'],14:['cancelled','ended'],16:['cancelled','ended']}},
+
+  {id:'19',group:'locations',name:'Integrated yard group',note:'A + B + C share one session',behavior:'One occurrence, one set of figures. Do not create three sessions or multiply participant-hours by the number of yards.',cells:{2:['delivered','3yd 20'],9:['delivered','3yd 20']}},
+  {id:'20',group:'locations',name:'Different counts by yard',note:'A Yard 10, B Yard 6',behavior:'Location-specific counts are allowed, but they are a different reporting mode from a shared integrated group. Do not add both representations.',cells:{2:['delivered','A10 B6'],9:['delivered','A10 B6']}},
+  {id:'21',group:'locations',name:'Two cohorts, same yard',note:'Spring and Fall are separate offerings',behavior:'Two offerings, not one duplicated program. A cohort/group label is required to tell them apart and avoid double counting.',cells:{0:['delivered','Spring'],2:['delivered','Fall'],7:['delivered','Spring'],9:['delivered','Fall'],14:['delivered','Spring'],16:['delivered','Fall']}},
+  {id:'22',group:'locations',name:'Two programs, same time',note:'Program A + Program B',behavior:'Separate offerings, separate participant counts. Sharing a yard and hour does not make them one occurrence.',cells:{2:['delivered','A + B'],9:['delivered','A + B']}},
+
+  {id:'23',group:'period',name:'Started before this view',note:'Earlier dates exist',behavior:'Only in-period dates are shown and counted. Earlier dates stay in the historical record; do not move or compress them into this window.',cells:{0:['delivered','2h 12'],2:['delivered','2h 12'],7:['delivered','2h 12']}},
+  {id:'24',group:'period',name:'Continues after this view',note:'Future dates remain outside',behavior:'The offering continues, but dates beyond the selected period are outside this report. Do not pull them in to fill the view.',cells:{14:['delivered','2h 12'],16:['delivered','2h 12'],20:['outside','beyond']}},
+  {id:'25',group:'period',name:'Aggregate totals only',note:'No dated occurrences',behavior:'Show a period band, not day cells. Do not distribute participants or participant-hours across dates you do not have.',band:'Σ period totals · no dated occurrences'},
+  {id:'26',group:'period',name:'Make-up outside the period',note:'Original cancelled, make-up later',behavior:'The cancelled original stays; the make-up belongs to the period it actually happened. Do not count it in this period.',cells:{7:['cancelled','orig'],20:['outside','Feb 2']}}
+];
+function dayHeaders(){
+  const weekLabels=['Week of Jan 5','Week of Jan 12','Week of Jan 19'];
+  const top=`<tr><th class="scenario">Scenario</th><th class="behavior">What the report should do</th>${weekLabels.map(w=>`<th colspan="7">${w}</th>`).join('')}</tr>`;
+  const second=`<tr><th class="scenario"></th><th class="behavior"></th>${days.map(d=>`<th>${d.label}<br>${d.n}</th>`).join('')}</tr>`;
+  document.getElementById('head').innerHTML=top+second;
+}
+function cell(state,label){
+  if(!state)return '<td class="d"><div class="day blank"></div></td>';
+  return `<td class="d"><div class="day ${state}" title="${state}: ${label||''}"><b>${MARK[state]||''}</b>${label?`<small>${label}</small>`:''}</div></td>`;
+}
+function render(filter='all'){
+  document.getElementById('rows').innerHTML=rows.filter(r=>filter==='all'||r.group===filter).map(r=>{
+    const cells=r.band?`<td class="band" colspan="${days.length}">${r.band}</td>`:days.map((_,i)=>cell(r.cells?.[i]?.[0],r.cells?.[i]?.[1])).join('');
+    return `<tr data-group="${r.group}"><td class="scenario"><span class="name">${r.name}<span class="caseid">${r.id}</span></span><span class="note">${r.note}</span></td><td class="behavior">${r.behavior}</td>${cells}</tr>`;
+  }).join('');
+}
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-filter]');if(!b)return;
+  for(const x of e.currentTarget.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));
+  render(b.dataset.filter);
+});
+dayHeaders();render();
+</script>
+</body>
+</html>
