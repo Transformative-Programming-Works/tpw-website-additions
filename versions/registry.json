@@ -16,6 +16,19 @@
       "delivery": "current"
     },
     {
+      "id": "2026.12.30-clear-kestrel",
+      "date": "2026-12-30",
+      "codename": "clear-kestrel",
+      "status": "published",
+      "visibility": "public",
+      "data": "synthetic",
+      "sourceCommit": "e609de22b348ba5ed78ecd2a0f5679fe6d9be0ec",
+      "sourceTag": "version/2026.12.30-clear-kestrel",
+      "summary": "Compare 30 schedules across a quarter boundary, simulate a lockdown or make-up, and try each example in the reporting form.",
+      "delivery": "archive",
+      "archiveBase": "/versions/clear-kestrel"
+    },
+    {
       "id": "2026.12.14-woven-wren",
       "date": "2026-12-14",
       "codename": "woven-wren",
