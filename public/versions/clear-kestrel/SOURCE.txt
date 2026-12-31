@@ -1,0 +1,4 @@
+2026.12.30-clear-kestrel · TPW schedule examples and reporting form
+Successor to edge-egret and timely-tern, using the “What a date does” comparison from Tangible.
+Standalone HTML with synthetic data. All edits live only in memory.
+/v/2026.12.30-clear-kestrel/ and /v/2026.12.30-clear-kestrel/#enter

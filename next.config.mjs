@@ -35,6 +35,11 @@ const staticArchives = [
     prefix: '/v/2026.12.28-edge-egret',
     base: '/versions/edge-egret',
     directories: []
+  },
+  {
+    prefix: '/v/2026.12.30-clear-kestrel',
+    base: '/versions/clear-kestrel',
+    directories: []
   }
 ];
 

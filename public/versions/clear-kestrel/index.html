@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TPW · Schedule examples</title>
+<style>
+:root{--line:#e2e4e7;--muted:#606770;--ink:#1c2127;--faint:#f5f6f7;--link:#234f88;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 32px;max-width:1250px}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,p,fieldset{margin:0}
+h1{font-size:23px;letter-spacing:-.035em;line-height:1.25}
+h2{font-size:16px;letter-spacing:-.015em}
+b,strong,h1,h2,th{font-weight:600}
+a{color:var(--link);text-underline-offset:3px}
+small,.sub,footer{color:var(--muted);font-size:13px}
+small{display:block;font-size:12px;font-weight:400}
+.line,header,nav,footer,.group,.key,.tools,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.line,.tools{justify-content:space-between}
+header{border-bottom:1px solid var(--line);gap:28px;font-size:13px}
+header strong{font-size:15px;letter-spacing:-.03em}
+nav{gap:24px;margin-right:auto}
+nav a{text-decoration:none;color:var(--muted);padding:17px 0 15px;border-bottom:2px solid transparent}
+nav a[aria-current],nav a:hover{border-color:currentColor;color:var(--ink)}
+main{margin:30px auto 48px}
+main.form{max-width:1000px}
+footer{margin:32px 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px}
+footer a{color:inherit}
+button,select,input,textarea{color:inherit;font:inherit;min-height:35px;padding:6px 10px;background:white;border:1px solid #c7cbd1;border-radius:5px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}
+button,select{font-size:13px}
+button:hover{background:#f1f3f6}
+select{padding-right:7px}
+:focus-visible{outline:2px solid #1459a7;outline-offset:2px}
+.primary,.seg [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.primary:hover{background:#363f49}
+.link{color:var(--link);background:none;border:0;padding:4px 0;min-height:30px}
+.link:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+.danger,.error{color:#a32c22}
+.seg{display:inline-flex}
+.seg button{border-radius:0;margin-left:-1px;padding:6px 12px}
+.seg button:first-child{border-radius:5px 0 0 5px;margin-left:0}
+.seg button:last-child{border-radius:0 5px 5px 0}
+.intro{margin:5px 0 20px;color:var(--muted)}
+.tools{gap:12px;margin:18px 0 12px}
+.tools .group{gap:12px}
+.key{gap:5px 16px;color:var(--muted);font-size:12px;margin:12px 0}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.key i{display:inline-grid;place-items:center;font-weight:600;font-style:normal;min-width:18px;height:18px;border-radius:2px}
+.held{background:#d5ecdf;color:#14523d}
+.cancelled{background:#f9dcd8;color:#992e26}
+.planned{background:#e4edfc;color:#284f88}
+.estimate{background:#fbe9bf;color:#774905}
+.missing{background:#fff1d2;color:#7c4700;outline:1px dashed #b98333;outline-offset:-1px}
+.makeup{background:#e8e1fa;color:#553d95}
+.pause,.band{background:#eef0f3;color:#535b67}
+.plot{--cols: minmax(205px,1.65fr) repeat(15,minmax(0,1fr)) repeat(2,minmax(59px,1.4fr));font-size:13px}
+.axis,.track{display:grid;grid-template-columns:var(--cols);align-items:center;column-gap:3px}
+.comparison{position:sticky;top:0;background:white;z-index:2;padding-top:8px}
+.comparison .tools{margin:0}
+.axis{padding:6px 0 7px;border-bottom:1px solid #b8bec6;color:var(--muted);font-size:12px;text-align:center}
+.axis .month{text-align:left;grid-column:span 8;font-weight:600;padding-bottom:5px;color:var(--ink)}
+.axis .month.oct{grid-column:span 7}
+.axis .measure{grid-column:span 2;text-align:right}
+.axis .date b{display:block;font-weight:500;color:var(--ink)}
+.axis .target,.axis .target b{font-weight:700;color:var(--link)}
+.axis .target{background:#edf3fb;border-radius:2px}
+.axis .date{padding:2px 0}
+.axis .sum{align-self:end;padding-bottom:2px}
+.plot h2{font-size:13px;padding:16px 0 5px;border-bottom:1px solid var(--line)}
+.track{width:100%;padding:4px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;line-height:1.3;min-height:38px;scroll-margin-top:180px}
+.track:hover,.track[aria-expanded=true]{background:#f7f8fa}
+.scenario{display:flex;align-items:center;gap:8px;text-align:left;padding-right:4px}
+.scenario:before{content:'›';font-size:18px;color:var(--muted);line-height:1}
+[aria-expanded=true] .scenario:before{transform:rotate(90deg)}
+.cell,.band{display:grid;place-items:center;min-height:28px;border-radius:2px;font-size:12px}
+.cell.split{gap:2px;align-self:stretch}
+.split span{width:100%;border-radius:2px;padding:2px 0}
+.cell:empty{background:#f6f7f8}
+.cell.cut,.axis .date.cut{position:relative}
+.cut:before{content:'';height:calc(100% + 10px);border-left:1px solid #b8bec6;position:absolute;top:-5px;left:-2px}
+.changed{outline:1px solid currentColor;outline-offset:-1px}
+.sum{text-align:right;padding-right:5px;font-weight:600}
+.sum em{font-size:11px;font-style:normal;font-weight:400;margin-left:4px}
+.up{color:#116147}.down{color:#a12f23}
+.explain{background:#f7f8fa;padding:12px 16px 14px;font-size:13px;border-bottom:1px solid var(--line)}
+.explain p{max-width:74ch}
+.math{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:9px;color:#505862;font-size:12px}
+.math span{white-space:nowrap}
+.math b{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.context{margin-bottom:24px}
+.context .link{color:var(--muted)}
+.choose{display:flex;align-items:center;gap:12px;margin:10px 0 20px;flex-wrap:wrap}
+.choose select{font-size:16px;flex:1 1 300px;font-weight:500;min-height:40px;text-overflow:ellipsis}
+.block{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:14px}
+label,legend{font-size:13px;color:#48515e;display:block}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-size:14px;color:var(--ink)}
+input[type=checkbox]{width:16px;min-height:16px;height:16px;margin:0;accent-color:var(--ink)}
+.check{display:inline-flex;align-items:center;gap:5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+details{margin:14px 0 0}
+summary{color:var(--muted);font-size:13px;margin-bottom:10px}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:30px;margin-top:18px}
+.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:12px}
+.monthgrid strong{grid-column:1/-1;text-align:left;margin-bottom:3px;font-size:14px}
+.monthgrid span{color:var(--muted);padding-bottom:3px}
+.monthgrid button{font-size:13px;border:0;padding:0;border-radius:3px;min-height:32px;position:relative}
+.monthgrid button:hover{outline:1px solid currentColor;outline-offset:-1px;background-color:#eef2f6}
+.monthgrid button:disabled{color:#adb1b9;cursor:default;background:white;outline:none}
+.monthgrid sup{position:absolute;top:0;right:2px;font-size:10px}
+.metrics{display:flex;gap:14px 32px;flex-wrap:wrap;margin:18px 0}
+.metrics b{font-size:19px;display:block;letter-spacing:-.02em}
+.info{margin-top:10px;font-size:13px;color:#79521b}
+.empty{padding:28px 0;color:var(--muted)}
+.wrap{overflow:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+td,th{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td .link{font-size:13px;text-align:left}
+.weekly th,.weekly td{padding:5px 2px;text-align:center;font-size:12px}
+.weekly :is(th,td):first-child{text-align:left;padding-right:14px}
+.weekly button:not(.link){border:0;border-radius:2px;padding:0;min-width:32px;width:100%}
+.weekly [aria-pressed=true]{color:var(--ink);font-weight:600}
+.pattern{display:flex;gap:10px;align-items:center;font-size:12px;margin-top:12px}
+.pattern span{padding:3px 5px;border-radius:2px}
+.bar{background:linear-gradient(to right,#daeee4 var(--width),transparent var(--width));min-width:140px}
+dialog{border:1px solid var(--line);border-radius:9px;width:min(460px,calc(100% - 24px));color:inherit;padding:22px;max-height:90dvh}
+dialog::backdrop{background:#18202c47}
+dialog form{display:grid;gap:15px;min-width:0;grid-template-columns:minmax(0,1fr)}
+dialog h2{font-size:19px}
+.actions{justify-content:flex-end;margin-top:6px}
+.actions .link{margin-right:auto}
+.error:empty,[hidden]{display:none!important}
+.error{font-size:13px}
+@media(max-width:950px){
+ body{padding:0 18px}
+ .plot{--cols:180px repeat(15,minmax(0,1fr)) repeat(2,54px)}
+ .track,.cell{font-size:12px}
+ .sum em{display:block;margin:0}
+ .months{gap:14px}
+ .monthgrid{gap:2px}
+ .axis .date{font-size:11px}
+}
+@media(max-width:780px){
+ header{gap:0;justify-content:space-between;padding-top:14px}
+ nav{order:3;width:100%;justify-content:space-between;gap:6px}
+ nav a{padding:12px 0 9px}
+ main{margin-top:21px}
+ h1{font-size:21px}
+ .months{grid-template-columns:1fr;gap:20px}
+ .monthgrid button{min-height:39px}
+ .plot{--cols:repeat(15,minmax(0,1fr))}
+ .axis,.track{column-gap:2px;row-gap:5px}
+ .axis>span:first-child,.axis .measure,.axis .sum,.axis .prompt{display:none}
+ .comparison{display:contents}
+ .axis{position:sticky;top:0;z-index:2;background:white}
+ .track{scroll-margin-top:84px}
+ .axis .date{font-size:0}
+ .axis .date b{font-size:12px}
+ .axis .date:before{content:attr(data-initial);font-size:10px}
+ .axis .date.cut:before{position:static;border:0}
+ .track{padding:8px 0;line-height:1.4;font-size:13px}
+ .scenario{grid-column:1/10;grid-row:1}
+ .track .q3{grid-column:10/13;grid-row:1}
+ .track .q4{grid-column:13/16;grid-row:1}
+ .sum:before{content:attr(data-label);font-size:10px;font-weight:400;color:var(--muted);margin-right:3px}
+ .sum{padding:0;font-size:12px}
+ .cell{font-size:clamp(9px,2.6vw,12px);min-height:25px}
+ .band{font-size:11px}
+ .cut:before{height:100%;top:0}
+ .key{gap:5px 10px}
+ .tools,.tools .group{gap:7px}
+ .explain{padding:12px 6px}
+ .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .metrics{gap:10px 20px}
+ .context{margin-bottom:14px}
+ .pattern{gap:4px;flex-wrap:wrap}
+ .choose{gap:6px 15px}
+ input,select,label input,label select,label textarea{font-size:16px}
+ .tools select{font-size:13px}
+}
+@media(max-width:450px){
+ body{padding:0 13px}
+ .seg button{padding:7px 9px}
+ .tools .group:first-child{flex-basis:100%}
+ .grid2{gap:9px}
+ dialog{padding:16px}
+ .grid2 input{padding:5px}
+ .key{font-size:11px}
+ .sum:before{display:block}
+ .comparison .group>b{display:none}
+ .comparison .seg{width:100%}
+ .comparison .seg button{flex:auto}
+}
+@media(max-height:500px){.comparison{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <strong>TPW / Reporting</strong>
+  <nav aria-label="Prototype"><a href="#examples">Examples</a><a href="#enter">Enter</a><a href="#schedule">Schedule</a><a href="#review">Review</a></nav>
+  <small>Sample data · edits reset on reload</small>
+</header>
+<main></main>
+<footer><span>2026.12.30-clear-kestrel</span><a href="/versions/">All versions</a></footer>
+<dialog aria-labelledby="title"><form></form></dialog>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const main=$('main'), modal=$('dialog'), form=$('form');
+if(location.protocol==='file:')$('footer a').hidden=true;
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const date=s=>new Date(s+'T12:00:00Z');
+const iso=d=>d.toISOString().slice(0,10);
+const add=(s,n)=>iso(new Date(+date(s)+n*86400000));
+const day=s=>(date(s).getUTCDay()+6)%7;
+const fmt=(s,opts={month:'short',day:'numeric'})=>date(s).toLocaleDateString('en-US',{...opts,timeZone:'UTC'});
+const weekday=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const days=(start,end)=>{
+  const list=[];
+  for(let d=start;d<=end;d=add(d,1)) list.push(d);
+  return list;
+};
+const quarter=s=>s.slice(0,4)+'-Q'+Math.ceil(+s.slice(5,7)/3);
+const qLabel=q=>q.slice(-2)+' '+q.slice(0,4);
+function bounds(q){
+  const y=+q.slice(0,4),m=(+q.at(-1)-1)*3;
+  return [iso(new Date(Date.UTC(y,m,1))),iso(new Date(Date.UTC(y,m+3,0)))];
+}
+const num=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2});
+const rounded=n=>Math.round(n*100)/100;
+const product=(a,b)=>a==null||b==null?null:rounded(a*b);
+const labels={hours:'Programming hours',attendance:'Attendance',ph:'Participant-hours',people:'Participants',completed:'Completions'};
+const states={held:'Held',planned:'Planned',cancelled:'Canceled',estimate:'Estimated',makeup:'Make-up',missing:'Incomplete',pause:'Paused'};
+const icons={held:'✓',planned:'○',cancelled:'×',estimate:'≈',makeup:'↗',missing:'?',pause:'–'};
+const counted=x=>['held','estimate'].includes(x.state);
+const state=x=>!counted(x)?x.state:x.hours==null||x.attendance==null?'missing':x.state==='estimate'?'estimate':x.from?'makeup':'held';
+const session=(date,hours=null,attendance=null,state='held',from='',note='')=>({date,hours,attendance,state,from,note});
+const byDate=(a,b)=>a.date.localeCompare(b.date);
+function offering(name,cohort,facility,yards,start,end='',sessions=[]){
+  return {name,cohort,facility,yards,start,end,sessions,course:null,periods:{}};
+}
+function period(r,q){
+  return r.periods[q]??={status:'In progress',mode:'dates',people:null,completed:null,enrolled:null,
+    hours:null,ph:null,average:null,method:'total',estimated:false,notes:''};
+}
+function inside(r,d){return d>=r.start&&(!r.end||d<=r.end)}
+function overlaps(r,q){const [a,b]=bounds(q);return r.start<=b&&(!r.end||r.end>=a)}
+const datesIn=(r,q)=>r.sessions.filter(x=>quarter(x.date)===q).sort(byDate);
+const value=(x,key)=>key==='ph'?product(x.hours,x.attendance):x[key];
+const figure=(n=null,partial=false,estimated=false)=>({n,partial,estimated});
+function sum(items){
+  const known=items.filter(x=>x.n!=null);
+  return figure(known.length?rounded(known.reduce((n,x)=>n+x.n,0)):null,
+    items.some(x=>x.partial||x.n==null),known.some(x=>x.estimated));
+}
+function display(f){
+  return f.n==null?'—':(f.estimated?'≈':'')+num(f.n)+(f.partial?'+':'');
+}
+function measure(r,q){
+  const p=period(r,q),dated=p.mode==='dates',rows=dated?datesIn(r,q):[];
+  const active=overlaps(r,q)&&!['Planned','Canceled'].includes(p.status);
+  const held=rows.filter(x=>counted(x)&&inside(r,x.date)&&active);
+  const included=active&&(!dated||held.length>0);
+  const totals={rows,held,included,active};
+  for(const k of Object.keys(labels)){
+    if(!included) totals[k]=figure();
+    else if(['completed','people'].includes(k)) totals[k]=figure(p[k]);
+    else if(dated) totals[k]=sum(held.map(x=>figure(value(x,k),false,x.state==='estimate')));
+    else totals[k]=figure(k==='ph'&&p.method==='average'?product(p.people,p.average):p[k],false,p.estimated);
+  }
+  return totals;
+}
+function combined(records,q,k){
+  return sum(records.map(r=>measure(r,q)).filter(m=>m.included).map(m=>m[k]));
+}
+function legend(withPause=false){
+  return `<div class="key">${Object.keys(states).filter(k=>withPause||k!=='pause').map(k=>`<span><i class="${k}">${icons[k]}</i>${states[k]}</span>`).join('')}</div>`;
+}
+function describe(x){
+  const detail=counted(x)?` · ${num(x.hours)} h · ${num(x.attendance)} attended · ${num(value(x,'ph'))} participant-hours`:'';
+  return `${fmt(x.date)} · ${states[x.state]}${x.from?' · Make-up for '+fmt(x.from):''}${detail}${x.note?' · '+x.note:''}`;
+}
+const options=(items,selected)=>Object.entries(items).map(([v,label])=>`<option value="${esc(v)}" ${String(selected)===v?'selected':''}>${esc(label)}</option>`).join('');
+const choices=list=>Object.fromEntries(list.map(v=>[v,v]));
+const segment=(name,items,current,action)=>`<div role="group" aria-label="${name}" class="seg">${Object.entries(items).map(([k,label])=>`<button type="button" aria-pressed="${current===k}" onclick="${action}('${k}')">${label}</button>`).join('')}</div>`;
+
+const windowDays=days('2026-09-23','2026-10-07'), q3='2026-Q3', q4='2026-Q4';
+const at=(i,h=2,a=10,s='held',from)=>session(windowDays[i],h,a,s,windowDays[from]);
+const series=(...indexes)=>indexes.map(i=>at(i));
+const cancel=i=>at(i,null,null,'cancelled'), plan=i=>at(i,null,null,'planned');
+const cases=[];
+let section;
+function example(title,rule,sessions,details={}){
+  cases.push({section,title,rule,sessions,...details});
+}
+section='When the schedule changes';
+example('Every Wednesday','Three Wednesdays, two quarters. Each session belongs to the day it ran.',series(0,7,14));
+example('One cancellation','Keep the canceled date. The next Wednesday stays on the calendar.',[at(0),cancel(7),at(14)]);
+example('Make-up next quarter','September 30 stays canceled. The replacement counts once, on October 2.',[at(0),cancel(7),at(9,2,10,'held',7),at(14)]);
+example('Make-up pending','The replacement is booked, but it hasn’t happened. Neither date adds hours.',[cancel(7),at(9,null,null,'planned',7)]);
+example('Lockdown all week','Only scheduled sessions are canceled. The weekend was never on the schedule.',[at(0),at(2),cancel(5),cancel(7),cancel(9),at(12),at(14)]);
+example('Paused, then back','No sessions were expected during the pause. Resume with the first confirmed date.',series(0,14),{pause:[3,11]});
+example('Ended early','The group finished on September 30. Keep the delivered sessions and cancel the rest.',[at(0),at(7),cancel(14)],{completed:9});
+example('Canceled before start','Keep the history without reporting any delivery or completions.',[cancel(0),cancel(7),cancel(14)]);
+section='Different rhythms';
+example('One-day workshop','A single workshop needs one date. Its start and end can be the same.',[at(7,6,16)]);
+example('Weekend intensive','Record each day separately, including the shorter final day.',[at(2,4),at(3,6),at(4,3)]);
+example('Mon & Wed','The same group meets twice a week. Sum the actual session lengths.',series(0,5,7,12,14));
+example('Alternate Wednesdays','The middle Wednesday is intentionally empty.',series(0,14));
+example('Dates set by access','Use the dates the facility allowed. No repeating rule is required.',series(1,4,7,8,13));
+example('Weekday changes','The group switches from Wednesdays to Mondays. Keep the earlier dates.',series(0,7,12));
+example('Still planned','A future date is visible without contributing hours.',[at(0),at(7),plan(14)]);
+example('Starts in October','The first session is in Q4. Nothing belongs to Q3.',[at(8),at(12),at(14)]);
+section='What the numbers mean';
+example('Released early','Use the hour actually delivered on September 30, even though two were scheduled.',[at(0),at(7,1),at(14)]);
+example('Attendance varies','Each session contributes its own hours × attendance. A typical head count would overstate delivery.',[at(0,2,12),at(7,3,5),at(14,2,8)]);
+example('Zero attendance','A reported zero is known. Two hours with zero attendees gives zero participant-hours.',[at(7,2,0)]);
+example('Missing attendance','Hours are known. Participant-hours remain unknown until someone supplies attendance.',[at(7,2,null)]);
+example('Missing hours','Keep the 8 attendances. The plus sign marks a subtotal from the other known session.',[at(0),at(7,null,8)]);
+example('Reconstructed hours','One estimate makes the corresponding total approximate. The other quarter is unaffected.',[at(0),at(7,2,9,'estimate'),at(14)]);
+example('People return','Twelve people attended twice: 24 attendances, 12 distinct participants in Q3. Enter the distinct count separately.',[at(0,2,12),at(7,2,12)],{people:12});
+example('Rolling enrollment','Eight attend each day, but membership changes. The roster shows 13 different participants in Q3.',[at(0,2,8),at(7,2,8)],{people:13});
+example('Only a quarter total','Enter 18 programming hours and 144 participant-hours for Q3. No dates or attendance can be inferred.',[],{aggregate:true});
+section='Who met together';
+example('Two yards together','A and B share one room and one roster. Record one session for 16, not two sessions for 16.',[at(7,2,16)],{yards:'A + B'});
+example('Separate yard groups','A and B meet separately. Each group has its own attendance and delivery time.',[at(7,2,10)],{other:[at(7,2,6)],second:'B'});
+example('Same yard, two cohorts','Morning and afternoon groups have different rosters. Keep their figures separate even on the same date.',[at(0,2,10),at(7,2,10)],{other:[at(0,1,6),at(7,1,6)]});
+example('Two programs at once','Two different courses can share a yard and date. Count each course once.',[at(7,2,10)],{other:[at(7,2,6)],program:'Writing workshop'});
+example('One yard locked down','Yard A met as usual. Yard B canceled. The cancellation does not erase Yard A’s hours.',[at(7)],{other:[cancel(7)],second:'B'});
+
+let experiment='recorded',metric='hours',expanded=-1;
+function caseRecords(c,mode){
+  const groups=[c.sessions,c.other].filter(Boolean);
+  return groups.map((sessions,i)=>{
+    const rows=structuredClone(sessions);
+    const original=rows.find(x=>x.date===windowDays[7]&&counted(x));
+    if(mode!=='recorded'&&original){
+      if(mode==='move')rows.push({...original,date:windowDays[9],from:original.date});
+      Object.assign(original,{state:'cancelled',hours:null,attendance:null,note:'Lockdown'});
+    }
+    const cohort=c.other?(i?'Afternoon':'Morning'):c.title;
+    const r=offering(i&&c.program||'Restorative practice',cohort,'Avenal State Prison',i&&c.second||c.yards||'A',
+      rows.map(x=>x.date).sort()[0]||bounds(q3)[0],c.aggregate?bounds(q3)[1]:rows.map(x=>x.date).sort().at(-1),rows);
+    if(c.aggregate)Object.assign(period(r,q3),{mode:'totals',hours:18,ph:144});
+    if(c.pause)period(r,q3).notes='Paused Sep 26 – Oct 4';
+    if(c.people)period(r,q3).people=c.people;
+    if(c.completed&&mode==='recorded')Object.assign(period(r,q3),{completed:c.completed,status:'Completed'});
+    return r;
+  });
+}
+function tile(x){
+  const key=state(x),v=value(x,metric);
+  if(!counted(x))return icons[key];
+  return (x.from?'↗':x.state==='estimate'?'≈':'')+(v==null?'?':num(v));
+}
+function strip(c,records){
+  if(c.aggregate)return `<span class="band" style="grid-column:span 8">Q3 total only</span>`+'<span class="cell"></span>'.repeat(7);
+  return windowDays.map((d,i)=>{
+    const xs=records.flatMap(r=>r.sessions.filter(x=>x.date===d));
+    const paused=c.pause&&i>=c.pause[0]&&i<=c.pause[1];
+    const changed=experiment!=='recorded'&&xs.some(x=>x.note==='Lockdown'||x.from&&i===9&&c.sessions.some(t=>t.date===windowDays[7]&&counted(t)));
+    const key=xs.length>1?'split':xs.length?state(xs[0]):paused?'pause':'';
+    const title=records.flatMap(r=>r.sessions.filter(x=>x.date===d).map(x=>r.cohort+': '+describe(x))).join('\n');
+    const content=xs.length>1?xs.map(x=>`<span class="${state(x)}">${tile(x)}</span>`).join(''):xs.length?tile(xs[0]):paused?'–':'';
+    return `<span class="cell ${key} ${i===8?'cut':''} ${changed?'changed':''}" title="${esc(title)}">${content}</span>`;
+  }).join('');
+}
+function result(records,before,q){
+  const f=combined(records,q,metric),base=combined(before,q,metric);
+  const delta=rounded((f.n??0)-(base.n??0));
+  const change=delta?`<em class="${delta>0?'up':'down'}">${delta>0?'+':''}${num(delta)}</em>`:'';
+  return `<span class="sum ${q.slice(-2).toLowerCase()}" data-label="${q.slice(-2)}">${display(f)}${change}</span>`;
+}
+function caseRow(c,i){
+  const before=caseRecords(c,'recorded'),records=experiment==='recorded'?before:caseRecords(c,experiment);
+  const affected=experiment!=='recorded'&&before.some(r=>r.sessions.some(x=>x.date===windowDays[7]&&counted(x)));
+  const rule=affected?(experiment==='move'?'The September 30 session moves to October 2. Its hours and attendance move to Q4.':'The lockdown cancels September 30. Other dates still count.') : c.rule;
+  const summary=records.flatMap(r=>r.sessions.map(describe)).join('; ');
+  const aria=`${c.title}. ${summary}. ${labels[metric]}: Q3 ${display(combined(records,q3,metric))}, Q4 ${display(combined(records,q4,metric))}.`;
+  return `<button class="track" id="case${i}" aria-expanded="${expanded===i}" aria-label="${esc(aria)}" onclick="expand(${i})">
+    <span class="scenario">${c.title}</span>${strip(c,records)}${result(records,before,q3)}${result(records,before,q4)}</button>`+
+    (expanded===i?`<div class="explain"><div class="line"><p>${rule}</p><button onclick="tryCase(${i})">Try in form →</button></div>
+    ${records.map(r=>`<div class="math">${records.length>1?`<b>${r.cohort} · Yard ${r.yards}</b>`:''}${r.sessions.sort(byDate).map(x=>`<span>${fmt(x.date)} &nbsp;<b>${counted(x)?`${x.state==='estimate'?'≈':''}${num(x.hours)} h × ${num(x.attendance)} = ${num(value(x,'ph'))}`:states[x.state]}</b></span>`).join('')}</div>`).join('')}</div>`:'');
+}
+function expand(i){
+  expanded=expanded===i?-1:i;
+  drawRows();
+  $('#case'+i).focus({preventScroll:true});
+}
+function drawRows(){
+  $('#cases').innerHTML=cases.map((c,i)=>`${cases[i-1]?.section===c.section?'':`<h2>${c.section}</h2>`}${caseRow(c,i)}`).join('');
+}
+function changeExperiment(mode){
+  experiment=mode;
+  document.querySelectorAll('.seg button').forEach((el,i)=>el.setAttribute('aria-pressed',['recorded','lock','move'][i]===mode));
+  drawRows();
+  $('#announcement').textContent=mode==='recorded'?'Showing recorded sessions':mode==='lock'?'September 30 sessions canceled':'September 30 sessions moved to October 2';
+}
+function examples(){
+  main.innerHTML=`<h1>What counts this quarter?</h1>
+  <p class="intro">Each row is a different program. Change September 30 to see what moves between quarters.</p>
+  <div class="plot"><div class="comparison"><div class="tools"><div class="group"><b>Wed, Sep 30</b>${segment('September 30',{recorded:'As recorded',lock:'Lockdown',move:'Make up Oct 2'},experiment,'changeExperiment')}</div>
+  <select aria-label="Measure" onchange="metric=this.value;drawRows();$('#measure').textContent=labels[metric]">${options({hours:labels.hours,attendance:labels.attendance,ph:labels.ph},metric)}</select></div>
+  ${legend(true)}<div class="sr" role="status" id="announcement"></div>
+  <div class="axis"><span></span><span class="month">September 2026 · Q3</span><span class="month oct">October · Q4</span><span class="measure" id="measure">${labels[metric]}</span>
+  <span class="prompt" style="text-align:left">Select a row for details</span>${windowDays.map((d,i)=>`<span class="date ${i===7?'target':i===8?'cut':''}" data-initial="${weekday[day(d)][0]}">${weekday[day(d)]}<b>${+d.slice(-2)}</b></span>`).join('')}<span class="sum">Q3</span><span class="sum">Q4</span></div></div>
+  <div id="cases"></div></div>
+  <p class="intro sub">— No value to count &nbsp; · &nbsp; 0 Reported zero &nbsp; · &nbsp; + Known subtotal &nbsp; · &nbsp; Two lines = separate groups</p>`;
+  drawRows();
+}
+
+function sample(){
+  const r=offering('CEO of Your New Life','Spring cohort','Avenal State Prison','A','2026-07-13','2027-02-12');
+  r.course=150;
+  r.sessions=days('2026-09-23','2026-12-30').filter(d=>[0,2].includes(day(d))).map(d=>session(d,2,10));
+  for(const x of r.sessions){
+    if(x.date==='2026-10-19'||x.date==='2026-09-30')Object.assign(x,{state:'cancelled',hours:null,attendance:null,note:'Lockdown'});
+    if(x.date==='2026-11-04')x.hours=1;
+    if(x.date==='2026-11-18')x.state='estimate';
+    if(x.date>='2026-12-28')Object.assign(x,{state:'planned',hours:null,attendance:null});
+  }
+  r.sessions.push(session('2026-10-02',2,10,'held','2026-09-30'));
+  Object.assign(period(r,q4),{people:36,completed:0,enrolled:36});
+  const b=offering(r.name,'Fall cohort',r.facility,'B + C','2026-08-17','2027-03-19');
+  b.course=150;
+  b.sessions=Array.from({length:7},(_,i)=>session(add('2026-10-01',14*i),3,8));
+  Object.assign(b.sessions.at(-1),{state:'cancelled',hours:null,attendance:null});
+  Object.assign(period(b,q4),{people:25,completed:0});
+  const w=offering('Alternatives to Violence','Weekend workshop','California Institution for Men','A','2026-11-13','2026-11-15',
+    [13,14,15].map(n=>session('2026-11-'+n,8,20)));
+  Object.assign(period(w,q4),{status:'Completed',people:20,completed:19});
+  const t=offering('Writing workshop','Open group',r.facility,'D','2026-10-01');
+  Object.assign(period(t,q4),{mode:'totals',people:16,completed:8,hours:18,ph:144,estimated:true});
+  return {org:'Avery Community Programs',records:[r,b,w,t],selected:0,q:q4};
+}
+let report=sample(),savedReport=null,view,layout='calendar',review='offerings',grouping='facility',coverageMetric='hours';
+const current=()=>report.records[report.selected];
+const visible=()=>report.records.filter(r=>overlaps(r,report.q)||datesIn(r,report.q).length);
+const label=r=>`${r.name} · ${r.cohort||r.facility}${r.yards?' · Yard '+r.yards:''}`;
+function go(target){
+  if(location.hash==='#'+target)render();
+  else location.hash=target;
+}
+function tryCase(i){
+  savedReport??=report;
+  const records=caseRecords(cases[i],experiment);
+  report={org:'Example: '+cases[i].title,records,selected:0,q:records.some(r=>overlaps(r,q3))?q3:q4};
+  layout='calendar';
+  go('enter');
+}
+function restore(){report=savedReport;savedReport=null;render()}
+function render(){
+  view=['enter','schedule','review'].includes(location.hash.slice(1))?location.hash.slice(1):'examples';
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.hash==='#'+view){a.setAttribute('aria-current','page');document.title='TPW · '+a.textContent}
+    else a.removeAttribute('aria-current');
+  }
+  main.className=view==='examples'?'':'form';
+  if(view==='examples')return examples();
+  const list=visible();
+  if(!list.includes(current()))report.selected=report.records.indexOf(list[0]);
+  const [start,end]=bounds(report.q);
+  main.innerHTML=`<div class="line context"><div class="group">
+    <button class="link" onclick="settings()">${esc(report.org||'Organization')} ▾</button>
+    ${savedReport?'<button onclick="restore()">Back to my report</button>':''}</div>
+    <div class="group"><button aria-label="Previous quarter" onclick="shiftQuarter(-1)">‹</button>
+    <button onclick="settings()">${qLabel(report.q)} · ${fmt(start)} – ${fmt(end)}</button><button aria-label="Next quarter" onclick="shiftQuarter(1)">›</button></div></div>
+    <div id="work"></div>`;
+  if(view==='review')return renderReview(list);
+  if(!list.length){
+    $('#work').innerHTML=`<h1>No offerings this quarter</h1><p class="empty">Ongoing programs appear here automatically.</p><button class="primary" onclick="editOffering(true)">Add offering</button>`;
+    return;
+  }
+  if(view==='schedule')renderSchedule(list);
+  else enter(list);
+}
+window.onhashchange=()=>{render();scrollTo(0,0)};
+function shiftQuarter(n){
+  const [a,b]=bounds(report.q);
+  report.q=quarter(add(n<0?a:b,n));
+  render();
+}
+function choose(i){report.selected=+i;render()}
+function editRecord(i){report.selected=i;go('enter')}
+function numberInput(name,label,v,whole=false){
+  return `<label>${label}<input name="${name}" type="number" step="${whole?'1':'0.01'}" min="0" placeholder="Unknown" value="${v??''}"></label>`;
+}
+const textInput=(name,title,v,required=false)=>`<label>${title}<input name="${name}" value="${esc(v)}" ${required?'required pattern=".*\\S.*"':''}></label>`;
+const dateInput=(name,title,v,min='1900-01-01',max='2199-12-31',required=true)=>`<label>${title}<input name="${name}" type="date" value="${v}" min="${min}" max="${max}" ${required?'required':''}></label>`;
+const select=(name,title,items,v)=>`<label>${title}<select name="${name}">${options(items,v)}</select></label>`;
+const numberOf=el=>el.value===''?null:el.valueAsNumber;
+function dialog(title,body,save,submit='Save',extra=''){
+  form.innerHTML=`<h2 id="title">${esc(title)}</h2>${body}<p class="error" role="alert"></p><div class="actions">${extra}<button type="button" onclick="modal.close()">Cancel</button><button class="primary">${submit}</button></div>`;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const error=save(form.elements);
+    if(error){$('.error').textContent=error;return}
+    modal.close();
+    render();
+  };
+  modal.showModal();
+}
+function settings(){
+  dialog('Report settings',`${textInput('org','Organization',report.org,true)}
+    <div class="grid2"><label>Year<input type="number" name="year" min="1901" max="2198" value="${report.q.slice(0,4)}" required></label>
+    ${select('q','Quarter',{Q1:'Q1 · Jan – Mar',Q2:'Q2 · Apr – Jun',Q3:'Q3 · Jul – Sep',Q4:'Q4 · Oct – Dec'},report.q.slice(-2))}</div>
+    <div class="line"><button type="button" class="link" onclick="resetReport(true)">Start blank</button><button type="button" class="link" onclick="resetReport(false)">Restore sample</button></div>`,f=>{
+    report.org=f.org.value.trim();report.q=f.year.value+'-'+f.q.value;
+  },'Apply');
+}
+function resetReport(blank){
+  if(!confirm('Replace the current preview and its edits?'))return;
+  report=blank?{org:'',q:report.q,records:[],selected:-1}:sample();
+  modal.close();go('enter');
+}
+function editOffering(create=false){
+  const r=create?offering('','','','',bounds(report.q)[0]):current();
+  const programs=[...new Set(report.records.map(x=>x.name))];
+  const facilities=[...new Set([...report.records.map(x=>x.facility),'Avenal State Prison','California Institution for Men','San Quentin Rehabilitation Center','California Health Care Facility','California Correctional Institution','Central California Women’s Facility'])];
+  const suggest=(name,title,v,items)=>`${textInput(name,title,v,true).replace('<input ',`<input list="${name}-list" `)}<datalist id="${name}-list">${options(choices(items))}</datalist>`;
+  dialog(create?'Add offering':'Edit offering',`
+    ${suggest('program','Program',r.name,programs)}
+    ${suggest('facility','Facility',r.facility,facilities)}
+    <div class="grid2">${textInput('yards','Yard(s)',r.yards)}${textInput('cohort','Cohort or group',r.cohort)}</div>
+    <small>Use A + B for a shared group. Add separate offerings for separate groups.</small>
+    <div class="grid2">${dateInput('start','Start date',r.start)}${dateInput('end','End date, if known',r.end,undefined,undefined,false)}</div>
+    <div class="group"><button type="button" class="link" onclick="form.elements.end.value=form.elements.start.value">Same day</button>
+    <button type="button" class="link" onclick="[form.elements.start.value,form.elements.end.value]=bounds(report.q)">Use quarter dates</button>
+    <button type="button" class="link" onclick="form.elements.end.value=''">Ongoing</button></div>
+    ${numberInput('course','Full course hours per participant',r.course)}`,f=>{
+      const start=f.start.value,end=f.end.value;
+      if(end&&end<start)return 'End date must follow the start date.';
+      const update={start,end,name:f.program.value.trim(),facility:f.facility.value.trim(),yards:f.yards.value.trim(),cohort:f.cohort.value.trim(),course:numberOf(f.course)};
+      if(!overlaps(update,report.q))return 'Choose dates that overlap this quarter.';
+      if(report.records.some(z=>z!==r&&['name','facility','yards','cohort'].every(k=>z[k]===update[k])&&(!end||z.start<=end)&&(!z.end||z.end>=start)))return 'Give this group a different cohort name.';
+      Object.assign(r,update);
+      if(create){report.records.push(r);report.selected=report.records.length-1}
+    },create?'Add offering':'Save',create?'':'<button type="button" class="link danger" onclick="removeOffering()">Remove offering</button>');
+}
+function removeOffering(){
+  if(!confirm('Remove this offering and its dates from every quarter?'))return;
+  report.records.splice(report.selected,1);modal.close();render();
+}
+function setField(k,v){period(current(),report.q)[k]=v;render()}
+function editCounts(el){
+  if(!el.validity.valid)return;
+  period(current(),report.q)[el.name]=el.type==='number'?numberOf(el):el.value;
+  $('#figures').innerHTML=figures(current());
+}
+const field=(k,title,v,whole=false)=>numberInput(k,title,v,whole).replace('<input ','<input oninput="editCounts(this)" ');
+function figures(r){
+  const p=period(r,report.q),m=measure(r,report.q),warnings=[];
+  if(!m.active)warnings.push('This offering is outside the report or marked planned or canceled.');
+  if(m.rows.some(x=>!inside(r,x.date)))warnings.push('Some dates fall outside the offering. They are excluded.');
+  if(m.held.some(x=>state(x)==='missing'))warnings.push('Incomplete dates: + marks a known subtotal.');
+  if(m.included&&p.people!=null&&(p.completed>p.people||m.held.some(x=>x.attendance>p.people)))warnings.push('Check participants against completions and attendance.');
+  if(p.mode==='totals'&&datesIn(r,report.q).length)warnings.push('Dates are saved but excluded while using quarter totals.');
+  return `${metrics(m,p.mode==='dates'?['hours','attendance','ph']:['hours','ph'])}${warnings.map(w=>`<p class="info">${w}</p>`).join('')}`;
+}
+function metrics(values,keys){
+  return `<div class="metrics">${keys.map(k=>`<div><small>${labels[k]}</small><b>${display(values[k])}</b></div>`).join('')}</div>`;
+}
+function enter(list){
+  const r=current(),p=period(r,report.q),dated=p.mode==='dates';
+  $('#work').innerHTML=`
+    <div class="line"><h1>Program activity</h1><button onclick="editOffering(true)">+ Add offering</button></div>
+    <div class="choose"><select aria-label="Offering" onchange="choose(this.value)">${options(Object.fromEntries(list.map(x=>[report.records.indexOf(x),label(x)])),report.selected)}</select>
+    <button class="link" onclick="editOffering()">Edit offering</button></div>
+    <p class="sub">${esc(r.facility)} · ${fmt(r.start,{month:'short',day:'numeric',year:'numeric'})} – ${r.end?fmt(r.end,{month:'short',day:'numeric',year:'numeric'}):'ongoing'}</p>
+    <div class="fields" style="margin-top:14px">
+    ${select('status','Status',choices(['In progress','Completed','Paused','Planned','Canceled']),p.status).replace('<select ',`<select onchange="setField('status',this.value)" `)}
+    ${field('people','Distinct participants',p.people,true)}${field('completed','Completed',p.completed,true)}${field('enrolled','Currently enrolled',p.enrolled,true)}</div>
+    <div class="block line">${segment('Entry method',{dates:'By date',totals:'Quarter totals'},p.mode,'setMode')}
+    ${dated?`<div class="group"><button class="link" onclick="toggleLayout()">${layout==='calendar'?'List view':'Calendar view'}</button>
+    <button onclick="bulk(true)">Cancel range</button><button onclick="bulk(false)">Repeat…</button><button class="primary" onclick="editDay()">+ Date</button></div>`:''}</div>
+    ${dated?activity(r):`<div class="fields block">
+    ${field('hours',labels.hours,p.hours)}
+    <div>${p.method==='total'?field('ph',labels.ph,p.ph):field('average','Avg. hours per person',p.average)}
+    <button class="link" onclick="setField('method','${p.method==='total'?'average':'total'}')">${p.method==='total'?'Use average instead':'Use total instead'}</button></div>
+    ${select('quality','Hours source',{reported:'Reported',estimate:'Estimated'},p.estimated?'estimate':'reported').replace('<select ',`<select onchange="setField('estimated',this.value==='estimate')" `)}
+    </div>`}
+    <div class="block line"><div id="figures" aria-live="polite">${figures(r)}</div><button class="primary" onclick="go('review')">Review quarter →</button></div>
+    <details><summary>Notes for this quarter</summary><label><textarea aria-label="Notes" name="notes" oninput="editCounts(this)">${esc(p.notes)}</textarea></label></details>`;
+}
+function setMode(v){setField('mode',v)}
+function toggleLayout(){layout=layout==='calendar'?'list':'calendar';render()}
+function activity(r,style=layout){
+  if(period(r,report.q).mode==='totals')return '<p class="empty">Quarter totals only · no dates assigned.</p>';
+  const rows=datesIn(r,report.q);
+  if(style==='list')return rows.length?sessionTable([r]):'<p class="empty">Add a date or repeat a schedule.</p>';
+  const months=[...new Set(days(...bounds(report.q)).map(d=>d.slice(0,7)))];
+  return legend()+`<div class="months">${months.map(m=>{
+    const first=m+'-01',last=iso(new Date(Date.UTC(+m.slice(0,4),+m.slice(-2),0)));
+    return `<div class="monthgrid"><strong>${fmt(first,{month:'long'})}</strong>${weekday.map(n=>`<span>${n[0]}</span>`).join('')}
+    ${days(first,last).map(d=>{
+      const x=rows.find(z=>z.date===d),key=x?state(x):'',title=x?describe(x):'Add '+fmt(d);
+      const mark=x?.from?'↗':key==='held'?'':icons[key];
+      return `<button class="${key}" ${d===first?`style="grid-column:${day(d)+1}"`:''} ${!inside(r,d)&&!x?'disabled':''}
+        title="${esc(title)}" aria-label="${esc(title)}" onclick="editDay('${d}')">${+d.slice(-2)}${mark?`<sup>${mark}</sup>`:''}</button>`;
+    }).join('')}</div>`;
+  }).join('')}</div>`;
+}
+function limits(r){
+  const [a,b]=bounds(report.q);
+  return [r.start>a?r.start:a,r.end&&r.end<b?r.end:b];
+}
+const sessionStates={held:'Held',estimate:'Estimated',planned:'Planned',cancelled:'Canceled'};
+function editDay(d='',from=''){
+  const r=current(),x=r.sessions.find(z=>z.date===d);
+  const original=from&&r.sessions.find(z=>z.date===from);
+  const [a,b]=limits(r);
+  const link=r.sessions.find(z=>z.from&&z.from===d);
+  const origin=x?.from||from;
+  const firstFree=days(a,b).find(t=>!r.sessions.some(z=>z.date===t));
+  if(!x&&!from&&!firstFree)return alert('No open dates. Select an existing date or edit the offering dates.');
+  const initial=d||(from?add(from,1):firstFree);
+  const detail=origin?`<p class="sub">Make-up for ${fmt(origin)}</p>`:link?`<p class="sub">Replaced on ${fmt(link.date)}</p>`:'';
+  dialog(from?'Add make-up':x?fmt(d,{weekday:'long',month:'long',day:'numeric'}):'Add date',`
+    ${detail}<div class="grid2">
+    ${dateInput('date','Date',initial,from?add(from,1):a,from?'2199-12-31':b)}
+    ${select('state','Session',sessionStates,x?.state||(from?'planned':'held'))}</div>
+    <div id="values" class="grid2">${numberInput('hours','Hours',x?.hours)}${numberInput('attendance','Attendance',x?.attendance,true)}</div>
+    <p class="sub" id="preview"></p>${textInput('note','Note (optional)',x?.note)}
+    ${x&&!link?`<button type="button" onclick="editDay('','${d}')">${x.state==='cancelled'?'Schedule a make-up':'Reschedule…'}</button>`:''}`,f=>{
+      const t=f.date.value,s=f.state.value;
+      if(r.sessions.some(z=>z!==x&&z.date===t))return 'This group already has a session on that date.';
+      if(link&&(t!==d||s!=='cancelled'))return 'Remove the linked make-up first.';
+      if(origin&&t<=origin)return 'Choose a make-up date after the original.';
+      if(from&&period(r,quarter(t)).mode==='totals')return 'This quarter uses totals. Switch it to dates before adding a make-up.';
+      const happened=['held','estimate'].includes(s);
+      const update=session(t,happened?numberOf(f.hours):null,happened?numberOf(f.attendance):null,s,origin,f.note.value.trim());
+      if(original){
+        Object.assign(original,{state:'cancelled',hours:null,attendance:null});
+        if(r.end&&r.end<t)r.end=t;
+      }
+      if(x)Object.assign(x,update);else r.sessions.push(update);
+      report.q=quarter(t);
+    },'Save',x&&!link?`<button type="button" class="link danger" onclick="removeDay('${d}')">Delete date</button>`:'');
+  function preview(){
+    const f=form.elements,v=f.state.value;
+    $('#values').hidden=!['held','estimate'].includes(v);
+    const n=product(numberOf(f.hours),numberOf(f.attendance));
+    const change=from?`Cancels ${fmt(from)}${r.end&&r.end<f.date.value?' and extends the offering':''}. `:'';
+    $('#preview').textContent=change+($('#values').hidden?'Excluded from totals':n==null?'Leave unknown values blank.':`${v==='estimate'?'≈ ':''}${num(n)} participant-hours`)+(f.date.value?' · '+qLabel(quarter(f.date.value)):'');
+  }
+  form.oninput=preview;preview();
+}
+function removeDay(d){
+  if(!confirm('Delete this session?'))return;
+  const r=current();
+  r.sessions=r.sessions.filter(x=>x.date!==d);
+  modal.close();render();
+}
+function bulk(canceling){
+  const r=current(),[a,b]=limits(r);
+  if(a>b)return alert('Edit the offering dates first.');
+  dialog(canceling?'Cancel a date range':'Repeat sessions',`
+    <div class="grid2">${dateInput('start','From',a,a,b)}${dateInput('end','Through',b,a,b)}</div>
+    ${canceling?textInput('note','Reason','Lockdown'):`<div class="grid2">
+      ${select('frequency','Repeat',{1:'Weekly',2:'Every other week',daily:'Daily'},'1')}
+      ${select('state','Session',{planned:'Planned',held:'Held',estimate:'Estimated'},'planned')}</div>
+      <div class="group" id="weekdays">${weekday.map((v,i)=>`<label class="check"><input type="checkbox" value="${i}" name="day" ${i===day(a)?'checked':''}>${v}</label>`).join('')}</div>
+      <div id="values" class="grid2">${numberInput('hours','Hours each')}${numberInput('attendance','Attendance each',null,true)}</div>`}
+      <p class="sub" id="preview"></p>`,f=>{
+      const dates=affected();
+      if(!dates.length)return 'Select a range with eligible dates.';
+      for(const d of dates){
+        if(canceling)Object.assign(r.sessions.find(x=>x.date===d),{state:'cancelled',hours:null,attendance:null,note:f.note.value.trim()});
+        else{
+          const planned=f.state.value==='planned';
+          r.sessions.push(session(d,planned?null:numberOf(f.hours),planned?null:numberOf(f.attendance),f.state.value));
+        }
+      }
+    },canceling?'Cancel sessions':'Add dates');
+  function affected(){
+    const f=form.elements,start=f.start.value,end=f.end.value;
+    if(!start||!end||start<a||end>b||end<start)return [];
+    if(canceling)return datesIn(r,report.q).filter(x=>x.state!=='cancelled'&&x.date>=start&&x.date<=end).map(x=>x.date);
+    const selected=[...form.querySelectorAll('[name=day]:checked')].map(el=>+el.value);
+    return days(start,end).filter((d,i)=>!r.sessions.some(x=>x.date===d)&&(f.frequency.value==='daily'||
+      selected.includes(day(d))&&Math.floor((i+day(start))/7)%Number(f.frequency.value)===0));
+  }
+  function update(){
+    if(!canceling){
+      $('#weekdays').hidden=form.elements.frequency.value==='daily';
+      $('#values').hidden=form.elements.state.value==='planned';
+    }
+    const xs=affected();
+    $('#preview').textContent=`${xs.length} ${canceling?'sessions will be canceled':'new dates · existing dates stay as entered'}${xs.length?' · '+xs.slice(0,5).map(d=>fmt(d)).join(', ')+(xs.length>5?'…':''):''}`;
+  }
+  form.oninput=update;update();
+}
+modal.addEventListener('close',()=>{form.oninput=null});
+
+function renderSchedule(list){
+  const [a,b]=bounds(report.q),r=current(),q=report.q;
+  const starts=days(a,b).filter(d=>d===a||day(d)===0);
+  const weeks=starts.map((s,i)=>[s,starts[i+1]?add(starts[i+1],-1):b]);
+  const m=measure(r,q);
+  $('#work').innerHTML=`<h1>Weekly schedule</h1>
+    <p class="intro sub">Sessions held each week. Select a group to see its dates.</p>
+    <div class="wrap"><table class="weekly"><thead><tr><th>Offering</th>${starts.map(d=>`<th>${fmt(d,{month:'short'})}<br>${+d.slice(-2)}</th>`).join('')}</tr></thead>
+    <tbody>${list.map(x=>{
+      const stats=measure(x,q),index=report.records.indexOf(x);
+      return `<tr><td><button class="link" aria-pressed="${x===r}" onclick="choose(${index})">${esc(x.cohort||x.name)}<small>${esc(x.name)} · ${esc(x.yards)}</small></button></td>`+
+      (period(x,q).mode==='totals'?`<td colspan="${weeks.length}" class="band" style="display:table-cell">Quarter total only</td>`:weeks.map(([s,t])=>{
+        const rows=stats.rows.filter(z=>z.date>=s&&z.date<=t),n=rows.filter(z=>stats.held.includes(z)).length;
+        const key=n?'held':rows.some(z=>z.state==='cancelled')?'cancelled':rows.length?'planned':'';
+        const title=`${fmt(s)} – ${fmt(t)}: ${n} held`+rows.map(z=>'\n'+describe(z)).join('');
+        return `<td>${rows.length?`<button class="${key}" title="${esc(title)}" aria-label="${esc(title)}" onclick="choose(${index});editDay('${rows[0].date}')">${n||icons[key]}</button>`:'·'}</td>`;
+      }).join(''))+'</tr>';
+    }).join('')}</tbody></table></div>
+    <div class="block line"><h2>${esc(label(r))}</h2><button onclick="go('enter')">Edit offering →</button></div>
+    ${period(r,q).mode==='dates'?`<div class="pattern">${weekday.map((v,i)=>{
+      const count=m.held.filter(x=>day(x.date)===i).length;
+      return `<span class="${count?'held':''}">${v} ${count}</span>`;
+    }).join('')}</div>`:''}
+    ${activity(r,'calendar')}${figures(r)}`;
+}
+function table(headers,rows){
+  return `<div class="wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function datedRows(list){
+  return list.flatMap(r=>{
+    const m=measure(r,report.q);
+    return m.rows.map(x=>({r,x,included:m.held.includes(x)}));
+  }).sort((a,b)=>byDate(a.x,b.x));
+}
+function sessionTable(list){
+  const rows=datedRows(list);
+  if(!rows.length)return '<p class="empty">No dated sessions.</p>';
+  return table(['Date','Offering','Session','Hours','Attendance','Participant-hours'],rows.map(({r,x,included})=>
+    `<tr><td><button class="link" onclick="report.selected=${report.records.indexOf(r)};editDay('${x.date}')">${fmt(x.date)}</button></td>
+    <td>${esc(r.cohort||r.name)}</td><td><span class="${state(x)}" style="padding:3px 6px">${states[x.state]}${x.from?' · replaces '+fmt(x.from):''}${!included&&counted(x)?' · excluded':''}</span></td>
+    <td>${num(x.hours)}</td><td>${num(x.attendance)}</td><td>${included?num(value(x,'ph')):'—'}</td></tr>`));
+}
+const keys=['people','completed','hours','attendance','ph'];
+function reviewTable(list){
+  if(review==='dates')return sessionTable(list);
+  if(review==='coverage'){
+    const groups=new Map();
+    for(const r of list){
+      const key=r.facility+(grouping==='yards'?' · '+(r.yards||'No yard'):'');
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(r);
+    }
+    const values=Array.from(groups,([name,rows])=>({name,f:combined(rows,report.q,coverageMetric)}));
+    const max=Math.max(1,...values.map(x=>x.f.n));
+    return `<div class="group">${select('grouping','Group by',{facility:'Facility',yards:'Facility and yard'},grouping).replace('<select ',`<select onchange="grouping=this.value;render()" `)}
+      ${select('metric','Measure',labels,coverageMetric).replace('<select ',`<select onchange="coverageMetric=this.value;render()" `)}</div>`+
+      table(['Location',labels[coverageMetric]],values.map(x=>`<tr><td>${esc(x.name)}</td><td class="bar" style="--width:${100*x.f.n/max}%">${display(x.f)}</td></tr>`));
+  }
+  return table(['Offering',...keys.map(k=>labels[k])],list.map(r=>{
+    const m=measure(r,report.q);
+    return `<tr><td><button class="link" onclick="editRecord(${report.records.indexOf(r)})">${esc(label(r))}<small>${esc(r.facility)} · ${period(r,report.q).status} · ${period(r,report.q).mode==='dates'?m.held.length+' held':'Quarter total'}</small></button></td>${keys.map(k=>`<td>${display(m[k])}</td>`).join('')}</tr>`;
+  }));
+}
+function setReview(v){review=v;render()}
+function renderReview(list){
+  const totals=Object.fromEntries(keys.map(k=>[k,combined(list,report.q,k)]));
+  $('#work').innerHTML=`<h1>Quarter totals</h1>${metrics(totals,keys)}
+    <p class="sub">Participants count once per group. Attendance counts each visit.</p>
+    <div class="tools block">${segment('Review',{offerings:'Offerings',dates:'Dates',coverage:'Coverage'},review,'setReview')}
+    <div class="group"><button onclick="download(false)">Offerings CSV</button><button onclick="download(true)">Dates CSV</button></div></div>
+    ${list.length?reviewTable(list):'<p class="empty">No offerings this quarter.</p>'}
+    <p class="block sub">≈ Includes estimates &nbsp; · &nbsp; + Known subtotal &nbsp; · &nbsp; — Not reported or excluded</p>`;
+}
+function csvCell(v){
+  const safe=typeof v==='string'&&/^\s*[=+\-@]/.test(v)?"'"+v:v;
+  return '"'+String(safe??'').replaceAll('"','""')+'"';
+}
+function csv(dated){
+  const list=visible(),q=report.q;
+  const headers=['Organization','Quarter','Program','Facility','Yards','Group'];
+  const base=r=>[report.org,q,r.name,r.facility,r.yards,r.cohort];
+  const rows=dated?[
+    [...headers,'Date','Session','Replaces','Hours','Attendance','Participant-hours','Included','Note'],
+    ...datedRows(list).map(({r,x,included})=>[...base(r),x.date,states[x.state],x.from,x.hours,x.attendance,included?value(x,'ph'):null,included,x.note])
+  ]:[
+    [...headers,'Start','End','Course hours','Status','Method','Enrolled',...keys.map(k=>labels[k]),'Estimated','Incomplete measures','Notes'],
+    ...list.map(r=>{
+      const p=period(r,q),m=measure(r,q);
+      return [...base(r),r.start,r.end,r.course,p.status,p.mode==='dates'?'By date':p.method,p.enrolled,...keys.map(k=>m[k].n),
+        keys.some(k=>m[k].estimated),keys.filter(k=>m.included&&(m[k].partial||m[k].n==null)).map(k=>labels[k]).join('; '),p.notes];
+    })
+  ];
+  return rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+}
+function download(dated){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv(dated)],{type:'text/csv;charset=utf-8'}));
+  a.download=`tpw-${dated?'dates':'offerings'}-${report.q}.csv`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+render();
+</script>
+</body>
+</html>
