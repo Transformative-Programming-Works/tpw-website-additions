@@ -25,7 +25,7 @@ function messagePage(status, title, body) {
 <p style="font-size:13px;letter-spacing:.08em;text-transform:uppercase">TPW prototype versions</p>
 <h1 style="font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.1">${escapeHtml(title)}</h1>
 <p>${escapeHtml(body)}</p>
-<p><a href="/versions/" style="color:#157a45">All versions</a></p>
+<p><a href="/versions/" style="color:#157a45">Prototype gallery</a></p>
 </main>
 </body>
 </html>`, {
@@ -42,12 +42,12 @@ export async function GET(request, { params }) {
   }
 
   const url = new URL(request.url);
-  const rest = relativePathFrom(url.pathname, '/v/' + id);
+  const rest = relativePathFrom(url.pathname, '/versions/' + id);
 
   if (version.delivery === 'current') {
     return new Response(null, {
       status: 307,
-      headers: { Location: rest + url.search, 'Cache-Control': 'no-store' }
+      headers: { Location: (rest === '/' ? '/sign-in/' : rest) + url.search, 'Cache-Control': 'no-store' }
     });
   }
 

@@ -2,6 +2,14 @@
 
 Member organizations use this app to report quarterly program activity by facility and yard. TPW staff can review submissions and see collective totals.
 
+## Try a form idea
+
+Open the [prototype gallery](https://tpw-dashboard-omega.vercel.app/versions/), choose a starting point and tell your coding assistant what a program manager finds difficult. You can open the HTML drafts directly in a browser. They let you try the form without submitting a report.
+
+> Read AGENTS.md and help me make quarterly reporting easier for TPW program managers by turning this idea into a clickable HTML mockup: [describe the problem or paste a gallery link and say what to change]. Let me try it first, then when I say “publish,” add it to the gallery and give me the working link.
+
+For example: “Start with Steady Quail. I run the same program in two yards. Can I enter the program once and still see separate totals?” Then: “Keep the totals, but let me correct one yard without reopening the other.” When ready: “Publish this version.”
+
 ## Run locally
 
 Install dependencies with `npm ci`, configure the environment variables documented in [.env.example](.env.example), and run `npm run dev`. Open the [public blank form](http://localhost:3000/log-data/) without login, or [sign in](http://localhost:3000/sign-in/) for dashboards and previous-entry prefill.
@@ -23,7 +31,7 @@ Run `npm run build` to check the production build. Run `npm run test:neon`, `npm
 
 - Current app: `/latest/`
 - All public versions: `/versions/`
-- Older versions: `/v/<date-codename>/`, for example `/v/2026.11.17-patient-sparrow/`
+- Individual prototypes: `/versions/<date-codename>/`, for example [Clear Kestrel](https://tpw-dashboard-omega.vercel.app/versions/2026.12.30-clear-kestrel/)
 - Registry feed: `/versions.json`
 
 Each version has one combined date-codename ID and one permanent URL. See [Prototype versions](docs/versioning.md) for publishing, deployment, and historical recovery.

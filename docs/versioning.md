@@ -1,24 +1,55 @@
 # Prototype versions
 
-Every intentionally shared prototype has one permanent URL and one combined ID:
+The [prototype gallery](https://tpw-dashboard-omega.vercel.app/versions/) opens from the homepage. Each shared mockup has one permanent URL:
 
 ```text
-/latest/                              current app, always the newest version
-/v/2026.11.17-patient-sparrow/        an older version, pinned to its source commit
-/versions/                            gallery of all public versions
+/versions/                            prototype gallery
+/versions/2026.12.30-clear-kestrel/   one specific mockup
+/latest/                              current reporting app
 /versions.json                        machine-readable registry
 ```
 
 A version ID combines its publish date and codename: `2026.11.17-patient-sparrow`. There is no separate date URL or codename URL. The source commit hash is shown in the gallery, not added to the URL.
 
-Keep the `/latest/`, `/v/`, `/versions/`, and `/versions.json` routes in every future version. They are the stable front door; the screens behind them may change.
+Old `/v/<id>/` links redirect to `/versions/<id>/`. Keep these redirects, including nested paths, for links already shared with TPW.
+
+## Publish a gallery mockup
+
+Follow [AGENTS.md](../AGENTS.md) to draft and test before publishing. A mockup is a static archive. It needs no separate Vercel project, routing edits or database.
+
+1. Check `git status` and `git fetch origin main`. Work from up-to-date `main` with full Git history. Check `npm run version:list` for name collisions. Make sure this push will contain only the intended changes.
+2. Use the same `YYYY.MM.DD-codename` in the page and in `SOURCE.txt`. Include the starting version, how demo data works and the `/versions/<id>/` link in `SOURCE.txt`.
+3. Commit the files **first**. The registration command records that commit and tags it. Example for Bash or Zsh, replacing the name, date if needed, and summary:
+
+```bash
+name=gentle-finch
+day=$(date +%F)
+id="${day//-/.}-$name"
+git add -- "public/versions/$name/index.html" "public/versions/$name/SOURCE.txt"
+git commit -m "Try reporting one program across two yards in $name"
+npm run version:new -- --delivery archive --codename "$name" --date "$day" --tag \
+  --summary "Enter a program once and check the totals for each yard."
+npm run version:check
+npm run test:versions
+npm run build
+```
+
+4. Review the registry diff. It should add just the new archive, preserving `latest` and all previous entries. Next.js reads the registry at startup, so restart any running server. With `npm start`, open `http://localhost:3000/versions/` and try the new entry. Check its back link and the requested interaction.
+5. Commit the registry and push the two commits and this tag together. If the branch has moved or access is missing, resolve that with the contributor; never force-push.
+
+```bash
+git add -- versions/registry.json
+git commit -m "List $name in the prototype gallery"
+git push --atomic origin HEAD:main "refs/tags/version/$id"
+```
+
+6. Vercel deploys `main`. Confirm the new entry on the public gallery and open `https://tpw-dashboard-omega.vercel.app/versions/<id>/` signed out. Check the actual mockup appears. Return that direct link first, followed by one short task to try. If deployment is pending, say so. Further changes to a published design get a new codename.
 
 ## Current versus older versions
 
-- `/latest/` redirects to the current app at `/`, preserving the rest of the path and query string.
-- `/v/<id>/` redirects to the version's saved Vercel deployment, preserving the path and query string.
-- The static hackathon version is served directly from `public/versions/paper-heron/`; do not edit that snapshot.
-- The latest version is always deployed from `main`. Older versions are separate Vercel deployments, so later changes cannot alter them.
+- `/latest/` opens `/sign-in/`; `/latest/log-data/` opens `/log-data/`. Query strings are preserved.
+- `/versions/<id>/` serves an archive directly from `public/versions/<codename>/` or redirects to the saved deployment, preserving subpaths and queries.
+- The current app and static archives deploy from `main`. Treat published archive files as immutable. Only historical full-app builds require separate deployments.
 
 ## Registry
 
@@ -41,7 +72,7 @@ Keep the `/latest/`, `/v/`, `/versions/`, and `/versions.json` routes in every f
 `delivery` is one of:
 
 - `current` — the version at `/latest/`.
-- `deployment` — a pinned Vercel deployment reached through `/v/<id>/`.
+- `deployment` — a pinned Vercel deployment reached through `/versions/<id>/`.
 - `archive` — an immutable static snapshot under `public/versions/`.
 
 All entries in this registry are public, synthetic demo versions.
@@ -55,10 +86,10 @@ npm run version:check -- --tags # also verifies every source tag
 npm run test:versions
 ```
 
-### Add a version
+### Register a historical full-app build
 
 ```bash
-npm run version:new -- --codename quiet-otter --summary "What changed."
+npm run version:new -- --codename bright-owl --summary "What changed."
 ```
 
 This records the current commit as the version's source. Use `--date YYYY-MM-DD` to date a recovered prototype, `--commit <sha>` to point at an older commit, and `--tag` to create the annotated source tag.
@@ -112,4 +143,4 @@ A version deployed on a different hostname has a different auth origin. Versions
 
 ## Retention
 
-The `/v/<id>/` URL is the stable share link. Vercel may eventually remove an old deployment according to its retention policy; re-run `version:deploy -- --id <id>` from the tagged commit to restore it. The share URL does not change.
+The `/versions/<id>/` URL is the stable share link. Vercel may eventually remove an old deployment according to its retention policy; re-run `version:deploy -- --id <id>` from the tagged commit to restore it. The share URL does not change.

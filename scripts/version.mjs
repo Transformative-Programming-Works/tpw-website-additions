@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { versionHref } from '../lib/versions/registry.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const registryPath = path.join(root, 'versions/registry.json');
@@ -67,10 +68,6 @@ function commitExists(commit) {
 
 function shortCommit(commit) {
   return commit.slice(0, 7);
-}
-
-function href(version, latest) {
-  return version.id === latest ? '/latest/' : `/v/${version.id}/`;
 }
 
 function generateCodename(commit, date, versions) {
@@ -163,7 +160,7 @@ function list() {
       version.id.padEnd(widths[0]) +
       version.status.padEnd(widths[1]) +
       shortCommit(version.sourceCommit).padEnd(widths[2]) +
-      href(version, registry.latest)
+      versionHref(version)
     );
   }
 }
@@ -185,6 +182,9 @@ function newVersion() {
   const makeLatest = flag('latest') || registry.versions.length === 0;
   const delivery = makeLatest ? 'current' : String(option('delivery', 'deployment'));
   if (!makeLatest && !['deployment', 'archive'].includes(delivery)) fail('--delivery must be deployment or archive.');
+  if (delivery === 'archive' && !existsSync(path.join(root, 'public/versions', codename, 'index.html'))) {
+    fail(`Create public/versions/${codename}/index.html before registering this mockup.`);
+  }
   const summary = String(option('summary', 'Prototype version.'));
   const project = String(option('project', 'tpw-dashboard'));
   const alias = String(option('alias', `tpw-dashboard-${codename}.vercel.app`));
@@ -229,6 +229,7 @@ function newVersion() {
     console.log(`Tagged ${version.sourceTag} at ${shortCommit(commit)}.`);
   }
   console.log(`Added ${id} at ${shortCommit(commit)}.`);
+  if (delivery === 'archive') console.log(`After deployment: ${versionHref(version)}`);
   console.log(`Review versions/registry.json, then run: npm run version:check`);
 }
 
@@ -343,7 +344,7 @@ function help() {
   deploy --id <id>             Deploy a tagged commit and save its Vercel URL.
                                Options: --project, --scope, --alias, --dry-run, --force, --no-alias.
 
-The current version uses /latest/. Older versions use /v/date-codename/.`);
+The current app uses /latest/. Gallery entries use /versions/date-codename/.`);
 }
 
 try {

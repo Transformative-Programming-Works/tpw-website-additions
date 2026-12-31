@@ -8,6 +8,6 @@ export async function GET(request) {
   const rest = relativePathFrom(url.pathname, '/latest');
   return new Response(null, {
     status: 307,
-    headers: { Location: rest + url.search, 'Cache-Control': 'no-store' }
+    headers: { Location: (rest === '/' ? '/sign-in/' : rest) + url.search, 'Cache-Control': 'no-store' }
   });
 }

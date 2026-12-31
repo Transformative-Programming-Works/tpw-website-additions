@@ -1,75 +1,61 @@
-import Link from 'next/link';
-import { getPublicVersions, getRegistry, isVersionLive, shortCommit, versionHref } from '../../../lib/versions/registry.js';
+import { getLatestVersion, getPublicVersions, getRegistry, isVersionLive, shortCommit, versionHref } from '../../../lib/versions/registry.js';
+import CopyLink from './copy-link.jsx';
 
 export const metadata = {
-  title: 'Prototype versions — TPW',
+  title: 'Prototype gallery — TPW',
   robots: { index: false, follow: false }
 };
 
-function statusLabel(version) {
-  if (version.id === getRegistry().latest) return 'Current';
-  if (version.delivery === 'archive') return 'Static archive';
-  if (!version.deployment?.url) return 'Source only';
-  return 'Published';
-}
-
 export default function VersionsPage() {
-  const registry = getRegistry();
-  const versions = getPublicVersions();
+  const current = getLatestVersion();
+  const versions = getPublicVersions().filter(version => version.id !== current.id);
+  const sourceOnly = versions.filter(version => !isVersionLive(version));
 
-  return <main className="dashboard-layout choosing-account">
+  return <main className="dashboard-layout choosing-account prototype-gallery">
     <link rel="stylesheet" href="/assets/versions.css" />
     <div className="workspace-content">
-      <section className="dashboard-heading">
-        <div className="shell">
-          <p className="versions-kicker">TPW prototype versions</p>
-          <h1>Versions</h1>
-          <p>Share one link per prototype. The latest link always opens the current app; older links stay pinned to their source commit.</p>
+      <header className="dashboard-heading">
+        <h1>Prototype gallery</h1>
+        <p>Try different ways to report quarterly program activity. Use made-up numbers only.</p>
+        <p>Copy a link to share the exact version you tried.</p>
+      </header>
+      <div className="versions-shell">
+        <div className="versions-grid">
+          {versions.filter(isVersionLive).map(version => <VersionCard key={version.id} version={version} />)}
         </div>
-      </section>
-
-      <div className="shell versions-shell">
         <div className="versions-current">
-          {versions.filter(version => version.id === registry.latest).map(version => <VersionCard key={version.id} version={version} repo={registry.repo} current />)}
+          <span>Looking for the current reporting app?</span>
+          <a className="version-open" href={versionHref(current)}>Open current app →</a>
+          <SourceLink version={current} />
         </div>
-
-        <section aria-labelledby="earlier-versions-heading">
-          <h2 id="earlier-versions-heading">Earlier versions</h2>
-          <div className="versions-grid">
-            {versions.filter(version => version.id !== registry.latest).map(version => <VersionCard key={version.id} version={version} repo={registry.repo} />)}
-          </div>
-        </section>
-
-        <p className="versions-note">All versions on this page use synthetic demo data. Dates are part of the permanent version ID; commit hashes are shown for reference.</p>
+        {sourceOnly.length > 0 && <details>
+          <summary>Earlier versions available as code only</summary>
+          {sourceOnly.map(version => <p key={version.id}>{version.id} · {version.summary} <SourceLink version={version} /></p>)}
+        </details>}
       </div>
     </div>
   </main>;
 }
 
-function VersionCard({ version, repo, current = false }) {
-  const detail = version.delivery === 'current'
-    ? 'Current production app. /latest/ always opens the newest published version.'
-    : version.delivery === 'archive'
-      ? 'Served as an immutable static snapshot in this deployment.'
-      : version.deployment?.url
-        ? 'Pinned Vercel deployment.'
-        : 'Source only. Preserved at its commit; not publicly deployed.';
+function SourceLink({ version }) {
+  return <a className="version-source" href={`${getRegistry().repo}/commit/${version.sourceCommit}`}>
+    Code · {shortCommit(version.sourceCommit)}
+  </a>;
+}
 
-  return <article className={'version-card' + (current ? ' version-card-current' : '')}>
+function VersionCard({ version }) {
+  const href = versionHref(version);
+  const name = version.codename.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+  return <article className="version-card">
     <div className="version-card-top">
-      <span className="version-status">{statusLabel(version)}</span>
       <time dateTime={version.date}>{version.date}</time>
+      <SourceLink version={version} />
     </div>
-    <h2>{current ? 'Latest' : version.id}</h2>
-    <p className="version-summary">{version.summary}</p>
-    <p className="version-detail">{detail}</p>
-    <dl className="version-meta">
-      <div><dt>Version</dt><dd><code>{version.id}</code></dd></div>
-      <div><dt>Commit</dt><dd><a href={`${repo}/commit/${version.sourceCommit}`}><code>{shortCommit(version.sourceCommit)}</code></a></dd></div>
-      {version.deployment?.branch && <div><dt>Branch</dt><dd><code>{version.deployment.branch}</code></dd></div>}
-    </dl>
-    {isVersionLive(version)
-      ? <Link className="version-open" href={versionHref(version)}>{current ? 'Open latest' : 'Open this version'} <span aria-hidden="true">→</span></Link>
-      : <a className="version-open version-open-source" href={`${repo}/commit/${version.sourceCommit}`}>View source <span aria-hidden="true">↗</span></a>}
+    <h2>{name}</h2>
+    <p>{version.summary}</p>
+    <div className="version-actions">
+      <a className="version-open" href={href} aria-label={`Open ${name}`}>Open prototype →</a>
+      <CopyLink href={href} name={name} />
+    </div>
   </article>;
 }

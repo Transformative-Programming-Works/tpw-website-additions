@@ -1,64 +1,32 @@
 import { embedParentOrigins } from './lib/server/embed-config.js';
+import { getPublicVersions } from './lib/versions/registry.js';
 
-const staticArchives = [
-  {
-    prefix: '/v/2026.10.26-paper-heron',
-    base: '/versions/paper-heron',
-    directories: ['team-form', 'team-dashboard', 'form-demo', 'intake', 'members', 'dashboard']
-  },
-  {
-    prefix: '/v/2026.12.14-woven-wren',
-    base: '/versions/woven-wren',
-    directories: []
-  },
-  {
-    prefix: '/v/2026.12.14-calm-crane',
-    base: '/versions/calm-crane',
-    directories: []
-  },
-  {
-    prefix: '/v/2026.12.15-nimble-newt',
-    base: '/versions/nimble-newt',
-    directories: []
-  },
-  {
-    prefix: '/v/2026.12.17-steady-quail',
-    base: '/versions/steady-quail',
-    directories: []
-  },
-  {
-    prefix: '/v/2026.12.24-timely-tern',
-    base: '/versions/timely-tern',
-    directories: []
-  },
-  {
-    prefix: '/v/2026.12.28-edge-egret',
-    base: '/versions/edge-egret',
-    directories: []
-  },
-  {
-    prefix: '/v/2026.12.30-clear-kestrel',
-    base: '/versions/clear-kestrel',
-    directories: []
-  }
-];
+const staticArchives = getPublicVersions()
+  .filter(version => version.delivery === 'archive')
+  .map(version => ({
+    prefix: `/versions/${version.id}`,
+    base: version.archiveBase,
+    directories: version.codename === 'paper-heron'
+      ? ['team-form', 'team-dashboard', 'form-demo', 'intake', 'members', 'dashboard']
+      : []
+  }));
 
 export default {
   trailingSlash: true,
   // The member submission history now lives on the Submissions tab; keep old links working.
   async redirects() {
     return [
+      { source: '/v/:path*/', destination: '/versions/:path*/', permanent: true },
+      { source: '/v/:path*', destination: '/versions/:path*', permanent: true },
       { source: '/team-dashboard/submission-data', destination: '/team-dashboard/submissions/', permanent: false },
       // The static hackathon snapshot excludes the 84 MB mirrored thetpw.org site;
       // send those links to the live site instead of a dead end.
-      { source: '/v/2026.10.26-paper-heron/site', destination: 'https://www.thetpw.org/', permanent: false },
-      { source: '/v/2026.10.26-paper-heron/site/', destination: 'https://www.thetpw.org/', permanent: false },
-      { source: '/v/2026.10.26-paper-heron/site/:path*', destination: 'https://www.thetpw.org/:path*', permanent: false },
+      { source: '/versions/2026.10.26-paper-heron/site', destination: 'https://www.thetpw.org/', permanent: false },
+      { source: '/versions/2026.10.26-paper-heron/site/', destination: 'https://www.thetpw.org/', permanent: false },
+      { source: '/versions/2026.10.26-paper-heron/site/:path*', destination: 'https://www.thetpw.org/:path*', permanent: false },
     ];
   },
   async rewrites() {
-    // Static prototype versions have no build step. Keep their canonical /v/
-    // URLs while serving immutable snapshots from public/.
     return {
       beforeFiles: staticArchives.flatMap(archive => [
         { source: archive.prefix, destination: `${archive.base}/index.html` },

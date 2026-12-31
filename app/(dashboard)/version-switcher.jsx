@@ -11,11 +11,11 @@ export default function VersionSwitcher({ versions = [] }) {
     <summary aria-label="Switch prototype version">Versions</summary>
     <div className="tpw-version-menu">
       <p>Prototype versions</p>
-      {versions.map(version => <Link key={version.id} href={version.href} aria-current={version.current ? 'page' : undefined}>
+      {versions.map(version => <a key={version.id} href={version.href} aria-current={version.current ? 'page' : undefined}>
         <span>{version.current ? 'Latest' : version.id}</span>
         {version.current && <small>{version.id}</small>}
-      </Link>)}
-      <Link className="tpw-version-all" href="/versions/">All versions <span aria-hidden="true">→</span></Link>
+      </a>)}
+      <Link className="tpw-version-all" href="/versions/">Prototype gallery <span aria-hidden="true">→</span></Link>
     </div>
     <style>{`
       .tpw-version-switcher {

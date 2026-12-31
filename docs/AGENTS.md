@@ -6,7 +6,9 @@ Signpost for the `docs/` folder. For the rest of the repository, see `../AGENTS.
 
 | If you need to know… | Read |
 |---|---|
-| How the whole system works: website, Apps Script, Google Sheet, hosting, tests | `technical-guide.md` |
+| How to try and publish a standalone HTML mockup | `../AGENTS.md` and `versioning.md` |
+| How the current app works | `../README.md` and `squarespace-embedding.md` |
+| How the retired Google Sheet and Apps Script integration worked | `technical-guide.md` and `html site archive/legacy-agent-notes.md` |
 | What must change before real members submit real numbers | `go-live-checklist.md` |
 | What each field on TPW's form means, and the submission rules | `TPW Data Glossary Instructions.docx` |
 | What TPW's earlier Google Form asked, question by question | `tpw-google-form.md` |
